@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tender_boq_cost_build_form" model="ir.ui.view">
+        <field name="name">sale.order.line.tender.boq.cost.build.form</field>
+        <field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <form string="BOQ Item Cost Build-up">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="x_item_ref"/>
+                        <h1><field name="x_item_ref" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="BOQ Item">
+                            <field name="x_tender_id" invisible="1"/>
+                            <field name="order_id" invisible="1"/>
+                            <field name="x_bom_id" string="BOM / Cost Build-Up" readonly="1" options="{'no_create': True}"/>
+                            <field name="x_bill_no" readonly="1"/>
+                            <field name="name" readonly="1"/>
+                            <field name="product_uom_qty" readonly="1"/>
+                            <field name="product_uom_id" readonly="1"/>
+                            <field name="x_tender_executed_qty" string="Executed Qty"/>
+                            <field name="x_tender_executed_amount_foreign" string="Executed Amount (Foreign)" widget="monetary"/>
+                            <field name="x_tender_executed_amount_etb" string="Executed Amount (ETB)" widget="monetary"/>
+                        </group>
+                        <group string="Cost Summary">
+                            <field name="x_rolled_up_cost" widget="monetary" readonly="1"/>
+                            <field name="x_unit_cost" widget="monetary" readonly="1"/>
+                            <field name="x_margin_percent"/>
+                            <field name="x_margin_amount" widget="monetary" readonly="1"/>
+                        </group>
+                    </group>
+                    <separator string="BOM Cost Lines"/>
+                    <field name="x_costline_ids" nolabel="1" context="{'default_tender_id': order_id.x_tender_id.id}">
+                        <list editable="bottom">
+                            <field name="description" string="Cost Component"/>
+                            <field name="product_id" optional="show"/>
+                            <field name="bom_unit" string="Unit"/>
+                            <field name="bom_quantity" string="Quantity"/>
+                            <field name="unit_rate" string="Unit Rate (Foreign)" widget="monetary"/>
+                            <field name="amount" string="Total (Foreign)" widget="monetary" readonly="1" sum="Foreign Total"/>
+                            <field name="unit_rate_etb" string="Unit Rate (ETB)" widget="monetary"/>
+                            <field name="amount_etb" string="Total (ETB)" widget="monetary" readonly="1" sum="ETB Total"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="currency_etb_id" column_invisible="True"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tender_bom_form" model="ir.ui.view">
+        <field name="name">tender.bom.form</field>
+        <field name="model">tender.bom</field>
+        <field name="arch" type="xml">
+            <form string="Open: All BOQ Costlines">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="BOM ITEM">
+                            <field name="tender_id" readonly="1"/>
+                            <field name="sale_order_line_id" readonly="1"/>
+                            <field name="bill_no" readonly="1"/>
+                            <field name="item" readonly="1"/>
+                            <field name="item_description" readonly="1"/>
+                            <field name="unit" readonly="1"/>
+                            <field name="quantity" readonly="1"/>
+                        </group>
+                        <group string="BOM RATES AND AMOUNTS">
+                            <field name="unit_rate_foreign" widget="monetary" readonly="1"/>
+                            <field name="total_amount_foreign" widget="monetary" readonly="1"/>
+                            <field name="unit_rate_etb" widget="monetary" readonly="1"/>
+                            <field name="total_amount_etb" widget="monetary" readonly="1"/>
+                        </group>
+                    </group>
+                    <separator string="Cost Components"/>
+                    <field name="line_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="description" string="Cost Component"/>
+                            <field name="product_id" optional="show"/>
+                            <field name="bom_unit" string="Unit"/>
+                            <field name="bom_quantity" string="Qty"/>
+                            <field name="unit_rate" string="Unit Rate (Foreign)" widget="monetary"/>
+                            <field name="amount" string="Total Amount (Foreign)" widget="monetary" readonly="1" sum="Foreign Total"/>
+                            <field name="unit_rate_etb" string="Unit Rate (ETB)" widget="monetary"/>
+                            <field name="amount_etb" string="Total Amount (ETB)" widget="monetary" readonly="1" sum="ETB Total"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="currency_etb_id" column_invisible="True"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>
