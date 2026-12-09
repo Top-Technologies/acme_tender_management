@@ -26,6 +26,7 @@ class TenderBoqBom(models.Model):
         compute='_compute_totals', store=True, currency_field='currency_etb_id')
     total_amount_etb = fields.Monetary(string='Total Amount (ETB)',
         compute='_compute_totals', store=True, currency_field='currency_etb_id')
+    margin_percent = fields.Float(string='Margin (%)', default=0.0)
     currency_id = fields.Many2one(related='sale_order_line_id.currency_id', store=True)
     currency_etb_id = fields.Many2one('res.currency', compute='_compute_currency_etb')
 
@@ -34,14 +35,19 @@ class TenderBoqBom(models.Model):
         'Each BOQ item can have only one BOM header.',
     )
 
-    @api.depends('line_ids.amount', 'line_ids.amount_etb', 'quantity')
+    @api.depends('line_ids.amount', 'line_ids.amount_etb', 'quantity', 'margin_percent')
     def _compute_totals(self):
         for bom in self:
-            bom.total_amount_foreign = sum(bom.line_ids.mapped('amount'))
-            bom.total_amount_etb = sum(bom.line_ids.mapped('amount_etb'))
+            base_foreign = sum(bom.line_ids.mapped('amount'))
+            base_etb = sum(bom.line_ids.mapped('amount_etb'))
+            factor = 1.0 + (bom.margin_percent or 0.0) / 100.0
             quantity = bom.quantity or 0.0
-            bom.unit_rate_foreign = bom.total_amount_foreign / quantity if quantity else 0.0
-            bom.unit_rate_etb = bom.total_amount_etb / quantity if quantity else 0.0
+            unit_foreign = (base_foreign / quantity if quantity else 0.0) * factor
+            unit_etb = (base_etb / quantity if quantity else 0.0) * factor
+            bom.unit_rate_foreign = unit_foreign
+            bom.unit_rate_etb = unit_etb
+            bom.total_amount_foreign = unit_foreign * quantity if quantity else base_foreign * factor
+            bom.total_amount_etb = unit_etb * quantity if quantity else base_etb * factor
 
     @api.depends('tender_id')
     def _compute_currency_etb(self):

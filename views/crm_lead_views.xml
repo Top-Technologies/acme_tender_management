@@ -108,6 +108,7 @@
         <field name="arch" type="xml">
             <form string="Tender">
                 <header>
+                    <button name="action_open_document_purchase_wizard" string="Document Purchase Request" type="object" class="btn-primary" invisible="stage_id != %(acme_tender_management.stage_tender_registered)d"/>
                     <button name="action_generate_standard_checklist" string="Generate 24 Standard Documents" type="object" class="btn-primary" invisible="stage_id not in (%(acme_tender_management.stage_tender_bid_nobid)d, %(acme_tender_management.stage_tender_preparation)d)"/>
                     <button name="%(acme_tender_management.action_tender_copy_wizard)d" string="Start from Earlier Tender" type="action" class="btn-secondary" invisible="stage_id not in (%(acme_tender_management.stage_tender_identified)d, %(acme_tender_management.stage_tender_registered)d, %(acme_tender_management.stage_tender_bid_nobid)d)"/>
                     <button name="action_request_bid_security" string="Request Bid Security" type="object" class="btn-secondary" invisible="not x_can_request_bid_security or stage_id not in (%(acme_tender_management.stage_tender_bid_nobid)d, %(acme_tender_management.stage_tender_preparation)d)"/>
@@ -184,6 +185,14 @@
                                     <field name="x_doc_purchase_deadline"/>
                                     <field name="x_site_visit_required"/>
                                     <field name="x_site_visit_date" invisible="not x_site_visit_required"/>
+                                    <field name="x_site_visit_state" invisible="not x_site_visit_required or not x_site_visit_request_id or x_site_visit_state == 'approved'"/>
+                                    <field name="x_site_visit_request_id" invisible="not x_site_visit_required or x_site_visit_state != 'approved'"/>
+                                    <div invisible="not x_site_visit_required or (x_site_visit_request_id and x_site_visit_state != 'rejected')">
+                                        <button name="action_open_site_visit_wizard"
+                                                string="Request Site Visit (ACME/OF/71)"
+                                                type="object"
+                                                class="btn-primary btn-sm"/>
+                                    </div>
                                 </group>
                                 <group string="Submission &amp; Openings">
                                     <field name="x_submission_deadline" required="1"/>
@@ -191,28 +200,6 @@
                                     <field name="x_fin_opening_date"/>
                                     <field name="x_submission_proof_attachment_id" filename="name"/>
                                 </group>
-                            </group>
-                        </page>
-
-                        <!-- Tab 2: Bid Security (CPO / Guarantee) -->
-                        <page string="Bid Security" name="bid_security">
-                            <group>
-                                <group string="Security Instrument Requirements">
-                                    <field name="x_bid_security_required"/>
-                                    <field name="x_bid_security_type" invisible="not x_bid_security_required"/>
-                                    <field name="x_bid_security_amount" invisible="not x_bid_security_required"/>
-                                    <field name="x_bank_name" invisible="not x_bid_security_required"/>
-                                </group>
-                                <group string="Issuance &amp; Recovery Status (Section 8)">
-                                    <field name="x_bid_security_issue_date" invisible="not x_bid_security_required"/>
-                                    <field name="x_expected_return_date" invisible="not x_bid_security_required"/>
-                                    <field name="x_bid_security_return_status" invisible="not x_bid_security_required"/>
-                                    <field name="x_bid_security_return_date" invisible="x_bid_security_return_status != 'returned'"/>
-                                    <field name="x_bid_security_approval_id" readonly="1" invisible="not x_bid_security_approval_id"/>
-                                </group>
-                            </group>
-                            <group string="Recovery Follow-up Notes">
-                                <field name="x_bid_security_return_notes" placeholder="Instrument tracking history, messenger receipt, delegation letter..."/>
                             </group>
                         </page>
 
@@ -249,6 +236,28 @@
                                     <field name="approval_date"/>
                                 </list>
                             </field>
+                        </page>
+
+                        <!-- Bid Security (CPO / Guarantee) -->
+                        <page string="Bid Security" name="bid_security">
+                            <group>
+                                <group string="Security Instrument Requirements">
+                                    <field name="x_bid_security_required"/>
+                                    <field name="x_bid_security_type" invisible="not x_bid_security_required"/>
+                                    <field name="x_bid_security_amount" invisible="not x_bid_security_required"/>
+                                    <field name="x_bank_name" invisible="not x_bid_security_required"/>
+                                </group>
+                                <group string="Issuance &amp; Recovery Status (Section 8)">
+                                    <field name="x_bid_security_issue_date" invisible="not x_bid_security_required"/>
+                                    <field name="x_expected_return_date" invisible="not x_bid_security_required"/>
+                                    <field name="x_bid_security_return_status" invisible="not x_bid_security_required"/>
+                                    <field name="x_bid_security_return_date" invisible="x_bid_security_return_status != 'returned'"/>
+                                    <field name="x_bid_security_approval_id" readonly="1" invisible="not x_bid_security_approval_id"/>
+                                </group>
+                            </group>
+                            <group string="Recovery Follow-up Notes">
+                                <field name="x_bid_security_return_notes" placeholder="Instrument tracking history, messenger receipt, delegation letter..."/>
+                            </group>
                         </page>
 
                         <!-- Submission Checklist -->

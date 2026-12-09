@@ -61,6 +61,17 @@ class CrmLead(models.Model):
     x_doc_purchase_deadline = fields.Datetime(string="Document Purchase Deadline")
     x_site_visit_date = fields.Datetime(string="Site Visit Date")
     x_site_visit_required = fields.Boolean(string="Site Visit Required", default=False)
+    x_site_visit_request_id = fields.Many2one(
+        'tender.site.visit.request',
+        string="Site Visit Reference Form",
+        copy=False,
+        readonly=True,
+    )
+    x_site_visit_state = fields.Selection(
+        related='x_site_visit_request_id.state',
+        string="Site Visit Approval Status",
+        readonly=True,
+    )
     x_submission_deadline = fields.Datetime(
         string="Bid Submission Deadline",
         index=True,
@@ -513,7 +524,7 @@ class CrmLead(models.Model):
             })
 
     def action_request_bid_security(self):
-        """Triggers bid security approval request (Spec Section 8 & 11)."""
+        """Opens the Bid Security Request popup wizard (Spec Section 8 & 11)."""
         self.ensure_one()
         is_admin = self.env.is_superuser() or self.env.user._is_admin() or self.env.user.has_group('acme_tender_management.group_tender_manager')
         if not (is_admin or self.env.user.has_group('acme_tender_management.group_tender_user')):
@@ -523,56 +534,22 @@ class CrmLead(models.Model):
                 raise UserError(_('Bid security can only be requested during Preparation.'))
             if self.x_bid_security_approval_id:
                 raise UserError(_('A bid security request already exists for this tender.'))
-            if self.x_bid_security_amount <= 0 or not self.x_bank_name:
-                raise UserError(_("Please specify Bid Security Amount and Issuing Bank Name before requesting."))
-
-        category_ref = (
-            'acme_tender_management.approval_cat_tender_cpo_request'
-            if self.x_bid_security_type == 'cpo'
-            else 'acme_tender_management.approval_cat_tender_bank_guarantee'
-        )
-        cat = self.env.ref(category_ref, raise_if_not_found=False)
-        if not cat:
-            raise UserError(_("Approval Category for Bid Security not found."))
-
-        role = self._required_bid_security_role()
-        approver = getattr(self.company_id, 'tender_%s_user_id' % role, False)
-        if not approver and is_admin:
-            approver = self.env.user
-        if not approver:
-            raise UserError(_('Configure the Tender %s user on the company before requesting bid security.', role.upper()))
-        if not is_admin and (approver == self.env.user or (self.x_tender_prepared_by_id or self.user_id) == approver):
-            raise UserError(_('The tender preparer cannot approve their own bid security request.'))
-
-        # Bid-security requests use exactly one designated approver (DGM or GM).
-        # Older databases may still have these Approval Categories configured with
-        # the standard minimum of 2 approvers, which would make action_confirm()
-        # reject the request even though this custom workflow creates one approver.
-        if cat.sudo().approval_minimum != 1:
-            cat.sudo().write({'approval_minimum': 1})
-
-        app_req = self.env['approval.request'].sudo().create({
-            'name': f"Bid Security: {self.x_tender_code} ({self.name})",
-            'category_id': cat.id,
-            'amount': self.x_bid_security_amount,
-            'partner_id': self.x_issuer_id.id or self.partner_id.id,
-            'date': self.x_bid_security_issue_date or fields.Date.today(),
-            'reference': self.x_tender_number or self.x_tender_code,
-            'request_owner_id': self.env.user.id,
-            # The custom tender security workflow uses exactly one designated approver.
-            # Set this on the request itself as well as the category because Odoo's
-            # approval.request confirmation validates the request-level minimum.
-            'approval_minimum': 1,
-            'approver_ids': [(5, 0, 0), (0, 0, {'user_id': approver.id})],
-        })
-        app_req.action_confirm()
-        super(CrmLead, self).write({'x_bid_security_approval_id': app_req.id})
-        self.message_post(body=_("Bid Security approval request submitted (%s).", cat.name))
         return {
+            'name': _('Request Bid Security'),
             'type': 'ir.actions.act_window',
-            'res_model': 'approval.request',
+            'res_model': 'tender.bid.security.wizard',
             'view_mode': 'form',
-            'res_id': app_req.id,
+            'target': 'new',
+            'context': {
+                'default_lead_id': self.id,
+                'default_purpose': self.x_tender_number or self.name,
+                'default_bid_security_type': self.x_bid_security_type or 'cpo',
+                'default_amount': self.x_bid_security_amount or 0.0,
+                'default_bank_name': self.x_bank_name or '',
+                'default_issue_date': self.x_bid_security_issue_date or fields.Date.context_today(self),
+                'default_expected_return_date': self.x_expected_return_date or False,
+                'default_currency_id': self.company_currency.id if self.company_currency else self.env.company.currency_id.id,
+            },
         }
 
     def _required_bid_security_role(self):
@@ -747,6 +724,8 @@ class CrmLead(models.Model):
             'partner_id': self.partner_id.id,
             'company_id': self.company_id.id,
         }
+        if order and order.currency_id and 'currency_id' in self.env['project.project']._fields:
+            project_vals['currency_id'] = order.currency_id.id
         if 'x_tender_id' in self.env['project.project']._fields:
             project_vals['x_tender_id'] = self.id
         project = self.env['project.project'].sudo().create(project_vals)
@@ -795,6 +774,13 @@ class CrmLead(models.Model):
         ProjectBom = self.env['project.boq.bom'].sudo() if 'project.boq.bom' in self.env else False
         ProjectBomLine = self.env['project.boq.bom.line'].sudo() if 'project.boq.bom.line' in self.env else False
 
+        order = self._get_boq_order_for_summary() or self.env['sale.order'].search(
+            [('x_tender_id', '=', self.id)], limit=1
+        )
+        company_currency = self.company_id.currency_id
+        order_currency = order.currency_id if order and order.currency_id else company_currency
+        is_foreign = bool(order_currency and company_currency and order_currency != company_currency)
+
         # 1. Copy Summary Sheet
         summary_by_bill = {}
         for idx, bill in enumerate(self.x_bill_summary_ids, start=1):
@@ -804,18 +790,23 @@ class CrmLead(models.Model):
                 'sequence': idx * 10,
                 'code': code,
                 'name': bill.description or code,
-                'tender_amount_foreign': bill.amount or 0.0,
-                'tender_amount_etb': bill.amount_etb or bill.amount or 0.0,
+                'tender_amount_foreign': (bill.amount or 0.0) if is_foreign else 0.0,
+                'tender_amount_etb': (bill.amount_etb or 0.0) if is_foreign else (bill.amount_etb or bill.amount or 0.0),
             })
             summary_by_bill[code.lower()] = summary
 
         # 2. Copy BOQ Lines (from tender sale.order.line)
         boq_by_sol_id = {}
         boq_by_item = {}
+        boq_is_foreign = {}
         for idx, sol in enumerate(self.x_boq_line_ids.filtered(lambda l: not l.display_type), start=1):
             bill_key = (sol.x_bill_no or '').strip().lower()
             summary = summary_by_bill.get(bill_key)
             item_no = (sol.x_item_ref or f"{idx}").strip()
+            sol_currency = sol.currency_id or order_currency
+            sol_is_foreign = bool(sol_currency and company_currency and sol_currency != company_currency)
+            foreign_rate = (getattr(sol, 'x_boq_unit_rate', 0.0) or sol.price_unit or 0.0)
+            etb_rate = (getattr(sol, 'x_boq_unit_rate_etb', 0.0) or sol.price_unit or 0.0)
             boq = ProjectBoq.create({
                 'project_id': project.id,
                 'summary_id': summary.id if summary else False,
@@ -825,10 +816,12 @@ class CrmLead(models.Model):
                 'uom': sol.product_uom_id.name if sol.product_uom_id else '',
                 'uom_id': sol.product_uom_id.id if sol.product_uom_id else False,
                 'quantity': sol.product_uom_qty or 1.0,
-                'unit_rate_foreign': sol.price_unit or 0.0,
+                'unit_rate_foreign': foreign_rate if sol_is_foreign else 0.0,
+                'unit_rate_etb': 0.0 if sol_is_foreign else etb_rate,
             })
             boq_by_sol_id[sol.id] = boq
             boq_by_item[item_no.lower()] = boq
+            boq_is_foreign[boq.id] = sol_is_foreign
 
         # 3. Copy BOMs & Costlines
         if ProjectBom and ProjectBomLine:
@@ -846,8 +839,12 @@ class CrmLead(models.Model):
                     'name': tbom.name or boq.item_no,
                 })
                 boq.bom_id = pbom.id
+                tbom_is_foreign = boq_is_foreign.get(boq.id, is_foreign)
                 for c_idx, cline in enumerate(tbom.costline_ids, start=1):
                     cost_type = cline.cost_type if cline.cost_type in ('product', 'labor', 'transport', 'equipment', 'service', 'other') else 'other'
+                    qty = getattr(cline, 'bom_quantity', 0.0) or cline.quantity or 1.0
+                    c_foreign = (getattr(cline, 'amount', 0.0) / qty) if getattr(cline, 'amount', 0.0) else (getattr(cline, 'unit_rate', 0.0) or (cline.unit_cost if tbom_is_foreign else 0.0))
+                    c_etb = (getattr(cline, 'amount_etb', 0.0) / qty) if getattr(cline, 'amount_etb', 0.0) else (getattr(cline, 'unit_rate_etb', 0.0) or (0.0 if tbom_is_foreign else (cline.unit_cost or 0.0)))
                     ProjectBomLine.create({
                         'bom_id': pbom.id,
                         'sequence': c_idx * 10,
@@ -855,9 +852,9 @@ class CrmLead(models.Model):
                         'product_id': cline.product_id.id if cline.product_id else False,
                         'name': cline.description or (cline.product_id.display_name if cline.product_id else 'Cost Item'),
                         'uom_id': cline.product_uom_id.id if cline.product_uom_id else False,
-                        'quantity': cline.quantity or 1.0,
-                        'unit_cost_foreign': cline.unit_cost or 0.0,
-                        'unit_cost_etb': cline.unit_cost or 0.0,
+                        'quantity': qty,
+                        'unit_cost_foreign': c_foreign,
+                        'unit_cost_etb': c_etb,
                     })
 
     def action_reset_to_draft(self):
@@ -880,6 +877,23 @@ class CrmLead(models.Model):
             'res_model': 'project.project',
             'view_mode': 'form',
             'res_id': self.x_project_id.id,
+        }
+
+    def action_open_site_visit_wizard(self):
+        self.ensure_one()
+        return {
+            'name': _('Site Visit Request & Approval Form (ACME/OF/71)'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'tender.site.visit.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_lead_id': self.id,
+                'default_project_name': self.name,
+                'default_tender_no': self.x_tender_number or self.x_tender_code,
+                'default_closing_date': self.x_submission_deadline,
+                'default_description': self.description or self.name,
+            },
         }
 
     def action_add_tender_boq_line(self):
@@ -1016,3 +1030,20 @@ class CrmLead(models.Model):
                 user_id=line.tender_id.user_id.id or self.env.user.id,
                 date_deadline=line.validity_date,
             )
+
+    def action_open_document_purchase_wizard(self):
+        self.ensure_one()
+        return {
+            'name': _('Document Purchase Request'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'tender.document.purchase.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_lead_id': self.id,
+                'default_purpose': self.x_tender_number or self.name,
+                'default_partner_id': self.partner_id.id if self.partner_id else False,
+                'default_purpose_reference': self.x_tender_number or self.name,
+                'default_currency_id': self.company_currency.id if self.company_currency else self.env.company.currency_id.id,
+            },
+        }

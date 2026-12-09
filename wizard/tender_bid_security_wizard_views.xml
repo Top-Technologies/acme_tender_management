@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tender_bid_security_wizard_form" model="ir.ui.view">
+        <field name="name">tender.bid.security.wizard.form</field>
+        <field name="model">tender.bid.security.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Request Bid Security">
+                <field name="lead_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <group string="Requester &amp; Purpose">
+                        <field name="employee_id"/>
+                        <field name="department_id"/>
+                        <field name="purpose"/>
+                    </group>
+                    <group string="Dates">
+                        <field name="issue_date"/>
+                        <field name="expected_return_date"/>
+                    </group>
+                </group>
+                <group string="Bid Security Details">
+                    <group>
+                        <field name="bid_security_type"/>
+                        <field name="amount"/>
+                    </group>
+                    <group>
+                        <field name="bank_name"/>
+                    </group>
+                </group>
+                <group string="Approval Workflow (DM Check &amp; DGM/GM Authorize)">
+                    <group>
+                        <field name="dm_approver_id"/>
+                    </group>
+                    <group>
+                        <field name="dgm_gm_approver_id"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_submit" string="Submit Bid Security Request" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

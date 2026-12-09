@@ -17,3 +17,5 @@ from . import res_partner
 from . import res_company
 from . import approval_security
 
+from . import tender_document_purchase
+from . import tender_site_visit

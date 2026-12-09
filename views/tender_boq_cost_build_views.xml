@@ -33,7 +33,8 @@
                     <separator string="BOM Cost Lines"/>
                     <field name="x_costline_ids" nolabel="1" context="{'default_tender_id': order_id.x_tender_id.id}">
                         <list editable="bottom">
-                            <field name="description" string="Cost Component"/>
+                            <field name="cost_component" string="Cost Component"/>
+                            <field name="description" string="Description"/>
                             <field name="product_id" optional="show"/>
                             <field name="bom_unit" string="Unit"/>
                             <field name="bom_quantity" string="Quantity"/>
@@ -77,7 +78,8 @@
                     <separator string="Cost Components"/>
                     <field name="line_ids" nolabel="1">
                         <list editable="bottom">
-                            <field name="description" string="Cost Component"/>
+                            <field name="cost_component" string="Cost Component"/>
+                            <field name="description" string="Description"/>
                             <field name="product_id" optional="show"/>
                             <field name="bom_unit" string="Unit"/>
                             <field name="bom_quantity" string="Qty"/>
@@ -85,6 +87,7 @@
                             <field name="amount" string="Total Amount (Foreign)" widget="monetary" readonly="1" sum="Foreign Total"/>
                             <field name="unit_rate_etb" string="Unit Rate (ETB)" widget="monetary"/>
                             <field name="amount_etb" string="Total Amount (ETB)" widget="monetary" readonly="1" sum="ETB Total"/>
+                            <field name="margin_percent" string="Margin (%)"/>
                             <field name="currency_id" column_invisible="True"/>
                             <field name="currency_etb_id" column_invisible="True"/>
                         </list>

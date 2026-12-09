@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tender_document_purchase_request_list" model="ir.ui.view">
+        <field name="name">tender.document.purchase.request.list</field>
+        <field name="model">tender.document.purchase.request</field>
+        <field name="arch" type="xml">
+            <list string="Document Purchase Requests">
+                <field name="name"/>
+                <field name="lead_id"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="date"/>
+                <field name="amount"/>
+                <field name="partner_id"/>
+                <field name="purpose_reference"/>
+                <field name="state" widget="badge" decoration-warning="state in ('pending_dm', 'pending_dgm_gm')" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tender_document_purchase_request_form" model="ir.ui.view">
+        <field name="name">tender.document.purchase.request.form</field>
+        <field name="model">tender.document.purchase.request</field>
+        <field name="arch" type="xml">
+            <form string="Document Purchase Request">
+                <header>
+                    <button name="action_dm_approve" string="Approve (DM)" type="object" class="btn-primary" invisible="state != 'pending_dm'"/>
+                    <button name="action_dgm_gm_approve" string="Approve (DGM / GM)" type="object" class="btn-primary" invisible="state != 'pending_dgm_gm'"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger" invisible="state not in ('pending_dm', 'pending_dgm_gm')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending_dm,pending_dgm_gm,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="lead_id" readonly="1"/>
+                            <field name="employee_id" readonly="state != 'pending_dm'"/>
+                            <field name="department_id" readonly="state != 'pending_dm'"/>
+                            <field name="date" readonly="state != 'pending_dm'"/>
+                        </group>
+                        <group>
+                            <field name="amount" readonly="state != 'pending_dm'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="partner_id" readonly="state != 'pending_dm'"/>
+                            <field name="purpose_reference" readonly="state != 'pending_dm'"/>
+                            <field name="bill_id" readonly="1" invisible="not bill_id"/>
+                        </group>
+                    </group>
+                    <group string="Two-Level Approval (DM &amp; DGM / GM)">
+                        <group>
+                            <field name="dm_approver_id" readonly="state != 'pending_dm'"/>
+                            <field name="dm_approved_date" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="dgm_gm_approver_id" readonly="state not in ('pending_dm', 'pending_dgm_gm')"/>
+                            <field name="dgm_gm_approved_date" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

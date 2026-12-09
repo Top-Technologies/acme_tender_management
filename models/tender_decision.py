@@ -148,6 +148,16 @@ class TenderDecision(models.Model):
             'approval_role': roles[0] if len(set(roles)) == 1 else False,
         })
         self.tender_id._record_approved_tender_decision(self)
+        if self.decision in ('go', 'conditional_go'):
+            prep_stage = self.env.ref('acme_tender_management.stage_tender_preparation', raise_if_not_found=False)
+            if prep_stage:
+                self.tender_id.write({'stage_id': prep_stage.id})
+        elif self.decision == 'no_go':
+            won_lost_stage = self.env.ref('acme_tender_management.stage_tender_won_lost', raise_if_not_found=False)
+            lost_vals = {'x_outcome_type': 'lost', 'active': False}
+            if won_lost_stage:
+                lost_vals['stage_id'] = won_lost_stage.id
+            self.tender_id.write(lost_vals)
         # If conditional go, create activities for open conditions
         if self.decision == 'conditional_go':
             for cond in self.condition_ids.filtered(lambda c: not c.is_done):

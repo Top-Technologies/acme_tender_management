@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tender_document_purchase_wizard_form" model="ir.ui.view">
+        <field name="name">tender.document.purchase.wizard.form</field>
+        <field name="model">tender.document.purchase.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Document Purchase Request">
+                <field name="lead_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="employee_id"/>
+                        <field name="department_id"/>
+                        <field name="date"/>
+                    </group>
+                    <group>
+                        <field name="amount"/>
+                        <field name="partner_id"/>
+                        <field name="purpose_reference"/>
+                    </group>
+                </group>
+                <group string="Approvers (DM &amp; DGM / GM)">
+                    <group>
+                        <field name="dm_approver_id"/>
+                    </group>
+                    <group>
+                        <field name="dgm_gm_approver_id"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_submit_request" string="Submit Request" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -28,6 +28,14 @@ class TenderCostLine(models.Model):
         index=True
     )
     bom_id = fields.Many2one('tender.bom', string='BOM Header', ondelete='cascade', index=True)
+    cost_component = fields.Selection([
+        ('material', 'Material'),
+        ('service', 'Service'),
+        ('transportation', 'Transportation'),
+        ('equipment', 'Equipment'),
+        ('other', 'Other Expense'),
+    ], string='Cost Component', default='material')
+    margin_percent = fields.Float(string='Margin (%)', default=0.0)
     product_id = fields.Many2one(
         'product.product',
         string="Internal Reference / Component Product",
@@ -245,11 +253,12 @@ class TenderCostLine(models.Model):
         for line in self:
             line.total_cost = (line.quantity or 0.0) * (line.rate or 0.0)
 
-    @api.depends('bom_quantity', 'unit_rate', 'unit_rate_etb')
+    @api.depends('bom_quantity', 'unit_rate', 'unit_rate_etb', 'margin_percent')
     def _compute_bom_amounts(self):
         for line in self:
-            line.amount = (line.bom_quantity or 0.0) * (line.unit_rate or 0.0)
-            line.amount_etb = (line.bom_quantity or 0.0) * (line.unit_rate_etb or 0.0)
+            factor = 1.0 + (line.margin_percent or 0.0) / 100.0
+            line.amount = (line.bom_quantity or 0.0) * (line.unit_rate or 0.0) * factor
+            line.amount_etb = (line.bom_quantity or 0.0) * (line.unit_rate_etb or 0.0) * factor
 
     @api.model
     def _convert_rate_to_etb(self, amount, tender_id=None, order_line=None):

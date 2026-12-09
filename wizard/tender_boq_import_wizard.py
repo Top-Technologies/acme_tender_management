@@ -282,6 +282,12 @@ class TenderBoqImportWizard(models.TransientModel):
                 skipped.append((excel_row, "Quantity is missing or not positive"))
                 continue
             key = _reference_key(ref)
+            if key in seen_refs and re.match(r"^\d+\.\d+$", ref):
+                candidate = ref + "0"
+                candidate_key = _reference_key(candidate)
+                if candidate_key not in seen_refs:
+                    ref = candidate
+                    key = candidate_key
             if key in seen_refs:
                 skipped.append((excel_row, "Duplicate Item Reference %s (first seen on row %s)" % (ref, seen_refs[key])))
                 continue

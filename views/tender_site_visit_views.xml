@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_tender_site_visit_request" model="ir.sequence">
+        <field name="name">Site Visit Request Reference</field>
+        <field name="code">tender.site.visit.request</field>
+        <field name="prefix">ACME/OF/71/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="view_tender_site_visit_request_form" model="ir.ui.view">
+        <field name="name">tender.site.visit.request.form</field>
+        <field name="model">tender.site.visit.request</field>
+        <field name="arch" type="xml">
+            <form string="Site Visit Request &amp; Approval Form (ACME/OF/71)">
+                <header>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
+                            invisible="state not in ('submitted', 'pending')"/>
+                    <button name="action_pend" string="Pend" type="object" class="btn-secondary"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger"
+                            invisible="state not in ('submitted', 'pending')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,pending,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Form No. ACME/OF/71"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Tender &amp; Client Information">
+                            <field name="lead_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="project_name" readonly="state != 'draft'"/>
+                            <field name="tender_no" readonly="state != 'draft'"/>
+                            <field name="closing_date" readonly="state != 'draft'"/>
+                            <field name="description" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Visit Details">
+                            <field name="place_of_visit" readonly="state != 'draft'"/>
+                            <field name="reason_for_visit" readonly="state != 'draft'"/>
+                            <field name="days_required" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="total_cost" readonly="state != 'draft'"/>
+                            <field name="team_member_ids" widget="many2many_tags" readonly="state != 'draft'"/>
+                            <field name="remark" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Requested By">
+                            <field name="requested_by_id" readonly="state != 'draft'"/>
+                            <field name="request_date" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Approval">
+                            <field name="approver_id" readonly="state not in ('draft', 'submitted', 'pending')"/>
+                            <field name="approval_remark" readonly="state in ('approved', 'rejected')"/>
+                            <field name="approved_by_id" readonly="1" invisible="not approved_by_id"/>
+                            <field name="approval_date" readonly="1" invisible="not approval_date"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tender_site_visit_request_list" model="ir.ui.view">
+        <field name="name">tender.site.visit.request.list</field>
+        <field name="model">tender.site.visit.request</field>
+        <field name="arch" type="xml">
+            <list string="Site Visit Requests">
+                <field name="name"/>
+                <field name="lead_id"/>
+                <field name="partner_id"/>
+                <field name="place_of_visit"/>
+                <field name="days_required"/>
+                <field name="total_cost"/>
+                <field name="requested_by_id"/>
+                <field name="approver_id"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-warning="state in ('submitted', 'pending')"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tender_site_visit_wizard_form" model="ir.ui.view">
+        <field name="name">tender.site.visit.wizard.form</field>
+        <field name="model">tender.site.visit.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Site Visit Request &amp; Approval Form (ACME/OF/71)">
+                <group>
+                    <group string="Tender &amp; Client">
+                        <field name="lead_id" readonly="1"/>
+                        <field name="partner_id" readonly="1"/>
+                        <field name="project_name"/>
+                        <field name="tender_no"/>
+                        <field name="closing_date"/>
+                        <field name="description"/>
+                    </group>
+                    <group string="Visit Details">
+                        <field name="place_of_visit"/>
+                        <field name="reason_for_visit"/>
+                        <field name="days_required"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="total_cost"/>
+                        <field name="team_member_ids" widget="many2many_tags"/>
+                        <field name="remark"/>
+                    </group>
+                </group>
+                <group>
+                    <group string="Requested By">
+                        <field name="requested_by_id"/>
+                        <field name="request_date"/>
+                    </group>
+                    <group string="Approver">
+                        <field name="approver_id"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_submit_request" string="Submit for Approval" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

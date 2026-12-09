@@ -96,3 +96,8 @@ access_tender_opening_fin_line_mgr,tender.opening.fin.line.manager,model_tender_
 access_tender_outcome_mgr,tender.outcome.manager,model_tender_outcome,group_tender_manager,1,1,1,1
 access_tender_copy_wizard_mgr,tender.copy.wizard.manager,model_tender_copy_wizard,group_tender_manager,1,1,1,1
 access_tender_boq_export_mgr,tender.boq.export.wizard.manager,model_tender_boq_export_wizard,group_tender_manager,1,1,1,1
+access_tender_document_purchase_wizard_user,tender.document.purchase.wizard.user,model_tender_document_purchase_wizard,base.group_user,1,1,1,1
+access_tender_document_purchase_request_user,tender.document.purchase.request.user,model_tender_document_purchase_request,base.group_user,1,1,1,1
+access_tender_bid_security_wizard_user,tender.bid.security.wizard.user,model_tender_bid_security_wizard,base.group_user,1,1,1,1
+access_tender_site_visit_request_user,tender.site.visit.request.user,model_tender_site_visit_request,base.group_user,1,1,1,1
+access_tender_site_visit_wizard_user,tender.site.visit.wizard.user,model_tender_site_visit_wizard,base.group_user,1,1,1,1
