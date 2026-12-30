@@ -5,7 +5,7 @@
         <field name="name">crm.lead.tender.kanban</field>
         <field name="model">crm.lead</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="stage_id" class="o_kanban_small_column" quick_create="false" records_draggable="true">
+            <kanban default_group_by="stage_id" class="o_kanban_small_column" quick_create="false" records_draggable="false">
                 <field name="stage_id"/>
                 <field name="x_tender_code"/>
                 <field name="x_tender_number"/>
@@ -108,20 +108,31 @@
         <field name="arch" type="xml">
             <form string="Tender">
                 <header>
-                    <button name="action_open_document_purchase_wizard" string="Document Purchase Request" type="object" class="btn-primary" invisible="stage_id != %(acme_tender_management.stage_tender_registered)d"/>
-                    <button name="action_generate_standard_checklist" string="Generate 24 Standard Documents" type="object" class="btn-primary" invisible="stage_id not in (%(acme_tender_management.stage_tender_bid_nobid)d, %(acme_tender_management.stage_tender_preparation)d)"/>
+                    <button name="action_tender_next_stage" string="Advance Stage" type="object" class="btn-primary" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager" invisible="stage_id not in (%(acme_tender_management.stage_tender_identified)d, %(acme_tender_management.stage_tender_registered)d, %(acme_tender_management.stage_tender_preparation)d, %(acme_tender_management.stage_tender_submitted)d)"/>
+                    <button name="action_open_document_purchase_wizard" string="Document Purchase Request" type="object" class="btn-primary" invisible="stage_id not in (%(acme_tender_management.stage_tender_identified)d, %(acme_tender_management.stage_tender_registered)d)"/>
                     <button name="%(acme_tender_management.action_tender_copy_wizard)d" string="Start from Earlier Tender" type="action" class="btn-secondary" invisible="stage_id not in (%(acme_tender_management.stage_tender_identified)d, %(acme_tender_management.stage_tender_registered)d, %(acme_tender_management.stage_tender_bid_nobid)d)"/>
                     <button name="action_request_bid_security" string="Request Bid Security" type="object" class="btn-secondary" invisible="not x_can_request_bid_security or stage_id not in (%(acme_tender_management.stage_tender_bid_nobid)d, %(acme_tender_management.stage_tender_preparation)d)"/>
                     <button name="action_issue_bid_security" string="Record Instrument Received" type="object" class="btn-info" invisible="not x_can_issue_bid_security or stage_id not in (%(acme_tender_management.stage_tender_preparation)d, %(acme_tender_management.stage_tender_bid_security_issued)d)"/>
-                    <button name="action_confirm_bid_security_return" string="Confirm Bid Security Return (Finance)" type="object" class="btn-success" invisible="x_bid_security_return_status != 'open' or stage_id != %(acme_tender_management.stage_tender_won_lost)d or x_outcome_type != 'lost'" groups="acme_tender_management.group_tender_finance,acme_tender_management.group_tender_manager"/>
+                    <button name="action_confirm_bid_security_return" string="Confirm Bid Security Return (Finance)" type="object" class="btn-success" invisible="x_bid_security_return_status != 'open'" groups="acme_tender_management.group_tender_finance,acme_tender_management.group_tender_manager"/>
+                    <button name="action_close_no_bid" string="Close as No-Bid" type="object" class="btn-secondary" invisible="not x_can_close_no_bid" groups="acme_tender_management.group_tender_approver,acme_tender_management.group_tender_manager"/>
                     <button name="action_tender_won" string="Award &amp; Handover to Operations" type="object" class="btn-success fw-bold" invisible="not x_can_finalize_tender_outcome or stage_id != %(acme_tender_management.stage_tender_under_evaluation)d or x_outcome_type == 'won'"/>
+                    <button name="action_view_tender_performance_bonds" string="Performance Bonds" type="object" groups="project.group_project_user" invisible="x_outcome_type != 'won'"/>
                     <button name="action_create_project" string="Create Project" type="object" class="btn-primary fw-bold" invisible="stage_id != %(acme_tender_management.stage_tender_won_lost)d or x_outcome_type != 'won' or x_project_id"/>
-                    <button name="action_tender_lost" string="Finalize as Lost" type="object" class="btn-danger" invisible="not x_can_finalize_tender_outcome or stage_id != %(acme_tender_management.stage_tender_under_evaluation)d or x_outcome_type in ('won', 'lost')"/>
-                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary" invisible="stage_id == %(acme_tender_management.stage_tender_identified)d and not x_outcome_type" groups="base.group_system,project.group_project_manager,acme_tender_management.group_tender_manager"/>
-                    <field name="stage_id" widget="statusbar" domain="[('x_is_tender_stage', '=', True)]" options="{'clickable': '1'}"/>
+                    <button name="action_tender_lost" string="Finalize as Lost" type="object" class="btn-danger" invisible="not x_can_finalize_tender_outcome or x_outcome_type in ('won', 'lost', 'no_go', 'cancelled')"/>
+                    <button name="action_tender_stage_exception" string="Stage Exception" type="object" class="btn-secondary" groups="base.group_system,acme_tender_management.group_tender_approver"/>
+                    <button name="action_review_tender_cost" string="EDM Cost Review" type="object" groups="acme_tender_management.group_tender_reviewer" invisible="stage_id not in (%(acme_tender_management.stage_tender_preparation)d, %(acme_tender_management.stage_tender_bid_security_issued)d)"/>
+                    <button name="action_approve_tender_pricing" string="DM Pricing Approval" type="object" groups="acme_tender_management.group_tender_approver" invisible="stage_id not in (%(acme_tender_management.stage_tender_preparation)d, %(acme_tender_management.stage_tender_bid_security_issued)d)"/>
+                    <button name="action_approve_signed_package" string="Approve Signed Package" type="object" groups="acme_tender_management.group_tender_approver" invisible="(not x_signed_package_attachment_id and not x_separate_submission_packages) or x_signed_package_approved_by_id"/>
+                    <field name="x_signed_package_attachment_id" invisible="1"/>
+                    <field name="x_separate_submission_packages" invisible="1"/>
+                    <field name="x_signed_technical_package_id" invisible="1"/>
+                    <field name="x_signed_financial_package_id" invisible="1"/>
+                    <field name="x_signed_package_approved_by_id" invisible="1"/>
+                    <field name="stage_id" widget="statusbar" domain="[('x_is_tender_stage', '=', True)]" options="{'clickable': '0'}" readonly="1"/>
                     <field name="x_can_request_bid_security" invisible="1"/>
                     <field name="x_can_issue_bid_security" invisible="1"/>
                     <field name="x_can_finalize_tender_outcome" invisible="1"/>
+                    <field name="x_can_close_no_bid" invisible="1"/>
                     <field name="x_is_tender_admin_override" invisible="1"/>
                 </header>
                 <sheet>
@@ -129,7 +140,7 @@
                         <button name="action_view_quotations" type="object" class="oe_stat_button" icon="fa-pencil-square-o">
                             <field name="x_quotation_count" widget="statinfo" string="Quotations (BOQ)"/>
                         </button>
-                        <button name="action_view_project" type="object" class="oe_stat_button" icon="fa-folder-open" invisible="not x_project_id">
+                        <button name="action_view_tender_project" type="object" class="oe_stat_button" icon="fa-folder-open" invisible="not x_project_id">
                             <div class="o_stat_info">
                                 <span class="o_stat_text">Project</span>
                             </div>
@@ -158,10 +169,11 @@
 
                     <group>
                         <group string="Client &amp; Authority Details">
-                            <field name="partner_id" string="Client / Customer" required="1"/>
+                            <field name="partner_id" string="Client / Customer" required="1" options="{'no_create': True, 'no_create_edit': True}"/>
                             <field name="x_tender_number" placeholder="e.g. WB/ME/NCB/01/2026"/>
-                            <field name="x_issuer_id" placeholder="Procuring Entity if different from client"/>
+                            <field name="x_issuer_id" placeholder="Procuring Entity if different from client" options="{'no_create': True, 'no_create_edit': True}"/>
                             <field name="x_source"/>
+                            <field name="x_tender_source_document_id" domain="[('type', '=', 'binary'), ('folder_id', 'child_of', x_documents_folder_id)]"/><field name="x_source_description" placeholder="Describe the tender source..."/>
                             <field name="x_submission_channel"/>
                             <field name="user_id" string="Assigned Sales Engineer" widget="many2one_avatar_user"/>
                         </group>
@@ -170,7 +182,7 @@
                             <field name="x_outcome_type"/>
                             <field name="x_winner_name" invisible="x_outcome_type != 'lost'"/>
                             <field name="x_winning_price" invisible="x_outcome_type != 'lost'"/>
-                            <field name="x_lost_reason_id" invisible="not x_outcome_type or x_outcome_type == 'won'"/>
+                            <field name="x_lost_reason_id" invisible="x_outcome_type == 'won'"/>
                             <field name="x_boq_complete" readonly="1"/>
                             <field name="x_documents_folder_id" readonly="1"/>
                             <field name="currency_id" invisible="1"/>
@@ -183,6 +195,7 @@
                             <group>
                                 <group string="Preparation &amp; Site Visit">
                                     <field name="x_doc_purchase_deadline"/>
+                                    <field name="x_document_purchase_required"/>
                                     <field name="x_site_visit_required"/>
                                     <field name="x_site_visit_date" invisible="not x_site_visit_required"/>
                                     <field name="x_site_visit_state" invisible="not x_site_visit_required or not x_site_visit_request_id or x_site_visit_state == 'approved'"/>
@@ -198,19 +211,32 @@
                                     <field name="x_submission_deadline" required="1"/>
                                     <field name="x_tech_opening_date"/>
                                     <field name="x_fin_opening_date"/>
-                                    <field name="x_submission_proof_attachment_id" filename="name"/>
+                                    <field name="x_bid_valid_until"/><field name="x_client_format_used"/><field name="x_boq_reconciliation_note" invisible="not x_client_format_used"/><field name="x_signed_package_attachment_id" readonly="stage_id in (%(acme_tender_management.stage_tender_submitted)d, %(acme_tender_management.stage_tender_under_evaluation)d)"/><field name="x_signed_package_approved_by_id" readonly="1"/><field name="x_submission_proof_attachment_id" filename="name"/>
+                                    <field name="x_separate_submission_packages"/>
+                                    <field name="x_signed_technical_package_id" invisible="not x_separate_submission_packages"/>
+                                    <field name="x_signed_financial_package_id" invisible="not x_separate_submission_packages"/>
                                 </group>
                             </group>
                         </page>
 
+                        <page string="Submitted Files" name="submitted_files" invisible="not x_submission_snapshot_ids">
+                            <field name="x_submission_snapshot_ids" readonly="1">
+                                <list create="0" delete="0"><field name="name"/><field name="filename"/><field name="library_version"/></list>
+                                <form><group><field name="name"/><field name="library_document_id"/><field name="library_version"/>
+                                <field name="filename" invisible="1"/><field name="file_data" filename="filename"/></group></form>
+                            </field>
+                        </page>
                         <!-- Tab 3: Requirement Assessment (Spec 5.2) -->
                         <page string="Requirement Assessment" name="assessment">
                             <p class="text-muted small">
                                 Structured requirement assessment lines created at Bid/No-Bid. Mandatory failures drive the Go/No-Go decision.
                             </p>
-                            <field name="x_assessment_ids">
-                                <list editable="bottom" decoration-danger="failure_type == 'mandatory_failure'" decoration-warning="failure_type == 'manageable_risk'">
-                                    <field name="category"/>
+                            <group string="Stock and Sourcing Check">
+                                <field name="x_stock_sourcing_checked"/><field name="x_stock_sourcing_notes"/>
+                            </group>
+                            <field name="x_assessment_ids" context="{'form_view_ref': 'acme_tender_management.view_tender_assessment_form'}">
+                                <list editable="bottom" open_form_view="1" decoration-danger="failure_type == 'mandatory_failure'" decoration-warning="failure_type == 'manageable_risk'">
+                                    <field name="category_id" required="1" options="{'no_create': False, 'no_quick_create': False}"/>
                                     <field name="requirement"/>
                                     <field name="source_page_clause"/>
                                     <field name="is_mandatory"/>
@@ -245,7 +271,7 @@
                                     <field name="x_bid_security_required"/>
                                     <field name="x_bid_security_type" invisible="not x_bid_security_required"/>
                                     <field name="x_bid_security_amount" invisible="not x_bid_security_required"/>
-                                    <field name="x_bank_name" invisible="not x_bid_security_required"/>
+                                    <field name="x_bid_security_bank_id" invisible="not x_bid_security_required" options="{'no_create': False, 'no_create_edit': False}"/>
                                 </group>
                                 <group string="Issuance &amp; Recovery Status (Section 8)">
                                     <field name="x_bid_security_issue_date" invisible="not x_bid_security_required"/>
@@ -253,10 +279,12 @@
                                     <field name="x_bid_security_return_status" invisible="not x_bid_security_required"/>
                                     <field name="x_bid_security_return_date" invisible="x_bid_security_return_status != 'returned'"/>
                                     <field name="x_bid_security_approval_id" readonly="1" invisible="not x_bid_security_approval_id"/>
+                                    <button name="action_open_bid_security_approval" string="Open Approval Card" type="object" class="btn btn-link" invisible="not x_bid_security_approval_id"/>
                                 </group>
                             </group>
                             <group string="Recovery Follow-up Notes">
-                                <field name="x_bid_security_return_notes" placeholder="Instrument tracking history, messenger receipt, delegation letter..."/>
+                                <field name="x_bid_security_delegation_attachment_id" invisible="not x_bid_security_required"/>
+                                <field name="x_bid_security_return_evidence_id"/><field name="x_bid_security_return_notes" placeholder="Instrument tracking history, messenger receipt, delegation letter..."/>
                             </group>
                         </page>
 
@@ -264,11 +292,13 @@
                         <page string="Submission Checklist (24 Docs)" name="checklist">
                             <div class="mb-2">
                                 <button name="action_generate_standard_checklist" string="Pre-load 24 Standard Documents" type="object" class="btn btn-outline-primary btn-sm"/>
+                                <button name="action_generate_assessment_checklist" string="Add Assessment Documents" type="object" class="btn btn-outline-primary btn-sm ms-1"/>
                             </div>
                             <field name="x_checklist_ids">
                                 <list editable="bottom" decoration-danger="not is_valid_for_tender" decoration-success="review_status == 'approved'">
                                     <field name="sequence" widget="handle"/>
                                     <field name="document_code"/>
+                                    <field name="assessment_id" readonly="1" optional="hide"/>
                                     <field name="name"/>
                                     <field name="is_mandatory"/>
                                     <field name="source_type"/>
@@ -277,23 +307,186 @@
                                     <field name="validity_date"/>
                                     <field name="validity_warning" widget="badge" decoration-danger="1" invisible="is_valid_for_tender"/>
                                     <field name="preparer_id"/>
+                                    <field name="checker_id"/>
                                     <field name="preparation_status"/>
                                     <field name="reviewer_id"/>
                                     <field name="review_status"/>
-                                    <field name="attachment_id"/>
+                                    <field name="submission_document_id" domain="[('type', '=', 'binary')]" options="{'no_create': True, 'no_create_edit': True}"/>
+                                    <button name="action_download_library_document" string="Download Source" type="object" invisible="not library_document_id"/>
+                                    <button name="action_download_submission_document" string="Download File" type="object" invisible="not attachment_id"/>
+                                    <button name="action_open_document_editor" string="Edit / Attach" type="object"/>
                                     <field name="due_date"/>
                                     <field name="is_valid_for_tender" column_invisible="True"/>
                                 </list>
                             </field>
                         </page>
 
-                        <!-- BOQ reuses the existing quotation lines and their links. -->
-                        <page string="BOQ" name="boq_lines">
+                        <page string="BOQ Packages" name="boq_packages">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h3 class="mb-0">BOQ Packages</h3>
+                                <div>
+                                    <button name="action_create_tender_quotation" string="+ Add BOQ" type="object" class="btn btn-primary" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/>
+                                    <button name="action_import_tender_boq" string="Import BOQ" type="object" class="btn btn-outline-primary ms-1" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/>
+                                </div>
+                            </div>
+                            <p class="text-muted">Create and select a package, then generate its template or optionally import Excel.</p>
+                            <group col="4">
+                                <field name="x_selected_boq_package_id" string="Selected Package" options="{'no_create': True}"/>
+                                <field name="x_selected_boq_template_type" string="BOQ Template" readonly="not x_selected_boq_package_id"/>
+                                <field name="x_boq_currency_mode" string="Currency Handling"/>
+                            </group>
+                            <button name="action_generate_selected_boq" string="Generate BOQ" type="object" class="btn btn-primary" invisible="not x_selected_boq_package_id or x_selected_boq_template_type == 'custom'" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/>
+                            <button name="action_new_selected_template_revision" string="New Template Revision" type="object" class="btn btn-secondary ms-1" invisible="not x_selected_boq_package_id" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/>
+                            <button name="action_add_selected_native_group" string="Add Bill / Lot" type="object" class="btn btn-secondary ms-1" invisible="not x_selected_boq_package_id or x_selected_boq_template_type == 'custom'" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/>
+                            <field name="x_boq_package_ids" nolabel="1" readonly="1">
+                                <list create="0" edit="0" delete="0" decoration-info="is_selected">
+                                    <field name="is_selected" column_invisible="True"/>
+                                    <field name="reference" string="Package"/>
+                                    <field name="name" string="Name"/>
+                                    <field name="template_type"/>
+                                    <field name="description" optional="hide"/>
+                                    <field name="item_count" string="BOQ Items"/>
+                                    <field name="total_etb" string="Summary (ETB)" widget="monetary"/>
+                                    <field name="etb_currency_id" column_invisible="True"/>
+                                    <button name="action_select_package" type="object" icon="fa-folder-open" title="Open package workspace"/>
+                                    <button name="action_open_package_actions" type="object" icon="fa-ellipsis-v" title="Package actions"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="BOQ" name="boq_fullwidth">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h3 class="mb-0">Package Cost Build-up</h3>
+                                <div>
+                                    <button name="action_export_customer_boq" string="Customer Export" type="object" class="btn btn-outline-info btn-sm ms-1" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/>
+                                    <button name="action_export_tender_boq" string="Export BOQ Excel" type="object" class="btn btn-outline-success btn-sm ms-1" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_reviewer,acme_tender_management.group_tender_approver,acme_tender_management.group_tender_finance,acme_tender_management.group_tender_manager"/>
+                                    <button name="action_import_tender_bom" string="Import BOM" type="object" class="btn btn-outline-primary btn-sm ms-1" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/>
+                                    <button name="action_open_selected_boq_package" string="Open Quotation" type="object" class="btn btn-primary btn-sm ms-1" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_reviewer,acme_tender_management.group_tender_approver,acme_tender_management.group_tender_finance,acme_tender_management.group_tender_manager"/>
+                                </div>
+                            </div>
+                            <group col="4">
+                                <field name="x_selected_boq_package_id" string="BOQ Package" options="{'no_create': True}"/>
+                                <field name="x_boq_currency_mode" string="Currency Handling"/>
+                            </group>
+                            <notebook>
+                                <page string="BOQ">
+                                    <field name="x_current_boq_order_id" invisible="1"/>
+                                    <field name="x_show_boq_excel_columns"/>
+                                    <field name="x_selected_boq_source_table" nolabel="1" widget="html" readonly="1" invisible="not x_selected_boq_source_table"/>
+                                    <field name="x_selected_package_boq_line_ids" nolabel="1" widget="section_and_note_one2many" invisible="x_show_boq_excel_columns and x_selected_boq_source_table" domain="[('x_tender_boq_package_id', '=', x_selected_boq_package_id), ('order_id', '=', x_current_boq_order_id)]" context="{'default_order_id': x_current_boq_order_id, 'default_x_tender_id': id, 'default_x_tender_boq_package_id': x_selected_boq_package_id, 'form_view_ref': 'acme_tender_management.view_tender_boq_cost_build_form'}">
+                                        <list editable="bottom" delete="1">
+                                            <control>
+                                                <create string="Add BOQ Line"/>
+                                                <create string="Add Section" context="{'default_display_type': 'line_section'}"/>
+                                            </control>
+                                            <button name="action_open_boq_source_columns" type="object" icon="fa-table" title="View Excel columns and cost details"/>
+                                            <field name="x_bill_no" string="Bill No."/>
+                                            <field name="x_native_lot" optional="hide"/>
+                                            <field name="x_native_site" optional="hide"/>
+                                            <field name="x_native_work_section" optional="hide"/>
+                                            <field name="x_item_ref" string="Item Reference"/>
+                                            <field name="name" string="Description" width="500px"/>
+                                            <field name="product_uom_qty" string="Quantity"/>
+                                            <field name="product_uom_id" string="Unit"/>
+                                            <field name="x_boq_unit_rate" string="Unit Rate" widget="monetary"/>
+                                            <field name="x_currency_totals_display" string="Amounts by Currency" column_invisible="parent.x_boq_currency_mode != 'keep_original'"/>
+                                            <field name="x_boq_amount_etb" string="BOQ Total (ETB)" widget="monetary" column_invisible="parent.x_boq_currency_mode == 'keep_original'"/>
+                                            <field name="currency_id" column_invisible="True"/><field name="currency_etb_id" column_invisible="True"/>
+                                        </list>
+                                    </field>
+                                </page>
+                                <page string="BOM Cost Build-up">
+                                    <h4>Template Cost Components</h4>
+                                    <p class="text-muted">Edit imported unit prices or line totals below. Included components recalculate the current quotation price.</p>
+                                    <field name="x_selected_template_component_ids" nolabel="1" domain="[('order_id', '=', x_current_boq_order_id)]">
+                                        <list editable="bottom" create="0" delete="0">
+                                            <field name="item_reference" readonly="1"/>
+                                            <field name="name" readonly="1"/>
+                                            <field name="source_currency_id" readonly="1"/>
+                                            <field name="source_basis" readonly="1"/>
+                                            <field name="template_role" readonly="1" optional="hide"/>
+                                            <field name="needs_price_review"/>
+                                            <field name="template_derived" column_invisible="True"/>
+                                            <field name="source_unit_value" readonly="source_basis != 'unit'"/>
+                                            <field name="source_total_value" readonly="source_basis != 'total' or (template_derived and not needs_price_review)"/>
+                                            <field name="included_in_total"/>
+                                            <field name="amount_etb" widget="monetary" readonly="1"/>
+                                            <field name="currency_etb_id" column_invisible="True"/>
+                                        </list>
+                                    </field>
+                                    <h4 class="mt-3">Inventory Cost Components</h4>
+                                    <p class="text-muted">Enter cost components in their original currency. Odoo exchange rates calculate the ETB equivalent.</p>
+                                    <field name="x_selected_package_costline_ids" nolabel="1" domain="[('package_id', '=', x_selected_boq_package_id)]" context="{'default_tender_id': id, 'default_package_id': x_selected_boq_package_id}">
+                                        <list editable="bottom"><control><create string="Add Cost Line"/></control>
+                                            <field name="sale_order_line_id" string="BOQ Item" domain="[('x_tender_boq_package_id', '=', parent.x_selected_boq_package_id), ('order_id', '=', parent.x_current_boq_order_id), ('display_type', '=', False)]"/>
+                                            <field name="description" string="Component"/><field name="bom_quantity" string="Qty"/>
+                                            <field name="quantity_basis" optional="show"/>
+                                            <field name="native_role" column_invisible="True"/>
+                                            <field name="native_rate_method" optional="hide" invisible="not native_role" readonly="native_role != 'charge'"/>
+                                            <field name="native_factor" optional="hide" invisible="native_rate_method != 'fob_factor'"/>
+                                            <field name="input_currency_id" string="Currency" options="{'no_create': True, 'no_create_edit': True}"/>
+                                            <field name="unit_rate" string="Unit Cost" widget="monetary" readonly="is_stock_component or (native_role == 'charge' and native_rate_method == 'fob_factor')"/><field name="amount" string="Total Cost" widget="monetary"/><field name="amount_etb" string="ETB Equivalent" widget="monetary" sum="ETB Total"/>
+                                            <field name="margin_percent" string="Margin (%)"/>
+                                            <field name="status"/><field name="component_type_id" widget="selection"/><field name="is_stock_component" column_invisible="True"/><field name="product_id" domain="[('type', '=', 'consu')] if is_stock_component else []" required="is_stock_component"/><field name="cost_component" column_invisible="True"/><field name="currency_id" column_invisible="True"/><field name="currency_etb_id" column_invisible="True"/>
+                                            
+                                            
+                                            
+                                            <button name="action_refresh_last_purchase_price" string="Refresh Unit Cost" type="object" invisible="not is_stock_component or not product_id"/>
+                                        </list>
+                                    </field>
+                                    <h4 class="mt-3">BOQ Item Cost Totals</h4>
+                                    <field name="x_selected_package_bom_ids" nolabel="1" readonly="1" domain="[('package_id', '=', x_selected_boq_package_id)]"><list create="0" edit="0" delete="0"><field name="bill_no" string="Bill"/><field name="item" string="Item"/><field name="item_description" string="BOQ Item"/><field name="currency_totals_display" string="Subtotals by Currency"/><field name="total_amount_etb" string="Cost Total (ETB)" widget="monetary"/><field name="currency_id" column_invisible="True"/><field name="currency_etb_id" column_invisible="True"/></list></field>
+                                </page>
+                                <page string="Summary Bills"><field name="x_selected_package_summary_ids" nolabel="1" readonly="1" domain="[('package_id', '=', x_selected_boq_package_id)]"><list create="0" edit="0" delete="0"><field name="bill_no" string="Bill"/><field name="description" string="Description"/><field name="quantity" string="Qty"/><field name="unit" string="Unit"/><field name="currency_totals_display" string="Totals by Currency"/><field name="amount_etb" string="Total (ETB)" widget="monetary"/></list></field></page>
+                            </notebook>
+                        </page>
+                        <page string="Final Summary" name="final_summary">
+                            <button name="action_export_customer_summary" string="Customer Final Summary" type="object" class="btn btn-outline-info btn-sm ms-1" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/><button name="action_export_final_summary" string="Export Final Summary Workbook" type="object" class="btn btn-outline-success mb-2"/>
+                            <h3>Final Summary Bill – All BOQ Packages</h3>
+                            <field name="x_can_approve_tender_amount" invisible="1"/>
+                            <field name="x_tender_approval_is_valid" invisible="1"/>
+                            <button name="action_approve_tender_amount" string="Approve Final Tender Amount" type="object" class="btn btn-success mb-2" invisible="not x_can_approve_tender_amount" groups="acme_tender_management.group_tender_approver"/>
+                            <group col="4" invisible="not x_tender_approval_is_valid">
+                                <field name="x_tender_approval_amount" string="Approved Final Amount" readonly="1"/>
+                                <field name="x_tender_approval_role" string="Approval Role" readonly="1"/>
+                                <field name="x_tender_approval_user_id" string="Approved By" readonly="1"/>
+                                <field name="x_tender_approval_date" string="Approved On" readonly="1"/>
+                            </group>
+                            <field name="x_boq_package_ids" nolabel="1" readonly="1" domain="[('active', '=', True), ('state', '!=', 'cancelled')]">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="reference" string="BOQ Package"/>
+                                    <field name="name" string="Description"/>
+                                    <field name="total_reporting" string="Total (Tender Currency)" widget="monetary"/>
+                                    <field name="total_etb" string="Total Amount (ETB)" widget="monetary"/>
+                                    <field name="reporting_currency_id" column_invisible="True"/>
+                                    <field name="etb_currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                            <group col="2" class="mt-2">
+                                <group/>
+                                <group>
+                                    <field name="x_boq_amount_untaxed" string="Grand Total (Tender Currency)" widget="monetary"/>
+                                    <field name="x_boq_amount_vat" string="VAT" widget="monetary"/>
+                                    <field name="x_boq_amount_total" string="Total With VAT" widget="monetary"/>
+                                    <field name="x_boq_grand_total_etb" string="Grand Total (ETB)" widget="monetary"/>
+                                    <field name="x_boq_vat_amount_etb" string="VAT (ETB)" widget="monetary"/>
+                                    <field name="x_boq_total_with_vat_etb" string="Total With VAT (ETB)" widget="monetary"/>
+                                </group>
+                            </group>
+                            <field name="x_boq_currency_totals_display" string="Totals by Currency"/>
+                            <field name="x_boq_currency_totals_with_vat_display" string="Totals by Currency with VAT"/>
+                        </page>
+
+                        <!-- Legacy tender-wide tabs retained hidden for backward compatibility. -->
+                        <page string="BOQ" name="boq_lines" invisible="1">
+                            <group string="BOQ Currency Handling">
+                                <field name="x_boq_currency_mode"/>
+                            </group>
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="fw-bold">BOQ</span>
                                 <div>
                                     <button name="action_import_tender_boq" string="Import BOQ" type="object" class="btn btn-outline-primary btn-sm ms-1" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_reviewer,acme_tender_management.group_tender_approver,acme_tender_management.group_tender_finance,acme_tender_management.group_tender_manager"/>
-                                    <button name="action_export_tender_boq" string="Export BOQ Excel" type="object" class="btn btn-outline-success btn-sm ms-1" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_reviewer,acme_tender_management.group_tender_approver,acme_tender_management.group_tender_finance,acme_tender_management.group_tender_manager"/>
+                                    <button name="action_export_customer_boq" string="Customer Export" type="object" class="btn btn-outline-info btn-sm ms-1" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/><button name="action_export_tender_boq" string="Export BOQ Excel" type="object" class="btn btn-outline-success btn-sm ms-1" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_reviewer,acme_tender_management.group_tender_approver,acme_tender_management.group_tender_finance,acme_tender_management.group_tender_manager"/>
                                     <button name="action_create_tender_quotation" string="+ New Tender Quotation" type="object" class="btn btn-outline-secondary btn-sm ms-1"/>
                                 </div>
                             </div>
@@ -307,10 +500,11 @@
                                     <field name="name" string="Description"/>
                                     <field name="product_uom_qty" string="Quantity"/>
                                     <field name="product_uom_id" string="Unit"/>
-                                    <field name="x_boq_unit_rate" string="Unit Rate (Foreign)" widget="monetary"/>
-                                    <field name="x_boq_amount" string="Total Amount (Foreign)" widget="monetary" sum="Foreign Total"/>
-                                    <field name="x_boq_unit_rate_etb" string="Unit Rate (ETB)" widget="monetary"/>
-                                    <field name="x_boq_amount_etb" string="Total Amount (ETB)" widget="monetary" sum="ETB Total"/>
+                                    <field name="x_boq_unit_rate" string="Unit Rate (Order Currency)" widget="monetary" column_invisible="True"/>
+                                    <field name="x_boq_amount" string="Total (Order Currency)" widget="monetary" column_invisible="True"/>
+                                    <field name="x_currency_totals_display" string="Totals by Currency" column_invisible="parent.x_boq_currency_mode != 'keep_original'"/>
+                                    <field name="x_boq_unit_rate_etb" string="Unit Rate (ETB)" widget="monetary" column_invisible="parent.x_boq_currency_mode == 'keep_original'"/>
+                                    <field name="x_boq_amount_etb" string="Total Amount (ETB)" widget="monetary" sum="ETB Total" column_invisible="parent.x_boq_currency_mode == 'keep_original'"/>
                                     <field name="x_tender_executed_qty" string="Executed Qty"/>
                                     <field name="x_tender_executed_amount_foreign" string="Executed Amount (Foreign)" widget="monetary" sum="Executed Foreign Total"/>
                                     <field name="x_tender_executed_amount_etb" string="Executed Amount (ETB)" widget="monetary" sum="Executed ETB Total"/>
@@ -321,7 +515,7 @@
                         </page>
 
                         <!-- BOM is one consolidated sheet over existing cost rows. -->
-                        <page string="BOM" name="boq_cost_build_up">
+                        <page string="BOM" name="boq_cost_build_up" invisible="1">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="fw-bold">Consolidated Bill of Materials</span>
                                 <button name="action_import_tender_bom" string="Import BOM" type="object" class="btn btn-outline-primary btn-sm" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_reviewer,acme_tender_management.group_tender_approver,acme_tender_management.group_tender_finance,acme_tender_management.group_tender_manager"/>
@@ -332,10 +526,11 @@
                                     <field name="item" string="Item"/>
                                     <field name="sale_order_line_id" string="BOQ Item"/>
                                     <field name="name" string="BOM / Cost Build-Up"/>
-                                    <field name="unit_rate_foreign" string="Unit Rate (Foreign)" widget="monetary"/>
-                                    <field name="total_amount_foreign" string="Total Amount (Foreign)" widget="monetary" sum="Foreign Total"/>
-                                    <field name="unit_rate_etb" string="Unit Rate (ETB)" widget="monetary"/>
-                                    <field name="total_amount_etb" string="Total Amount (ETB)" widget="monetary" sum="ETB Total"/>
+                                    <field name="unit_rate_foreign" string="Unit Rate (Order Currency)" widget="monetary" column_invisible="True"/>
+                                    <field name="total_amount_foreign" string="Total (Order Currency)" widget="monetary" column_invisible="True"/>
+                                    <field name="currency_totals_display" string="Totals by Currency" column_invisible="parent.x_boq_currency_mode != 'keep_original'"/>
+                                    <field name="unit_rate_etb" string="Unit Rate (ETB)" widget="monetary" column_invisible="parent.x_boq_currency_mode == 'keep_original'"/>
+                                    <field name="total_amount_etb" string="Total Amount (ETB)" widget="monetary" sum="ETB Total" column_invisible="parent.x_boq_currency_mode == 'keep_original'"/>
                                     <field name="currency_id" column_invisible="True"/>
                                     <field name="currency_etb_id" column_invisible="True"/>
                                 </list>
@@ -349,10 +544,11 @@
                                     <field name="product_id" string="Product"/>
                                     <field name="bom_unit" string="Unit"/>
                                     <field name="bom_quantity" string="Quantity"/>
-                                    <field name="unit_rate" string="Unit Cost (Foreign)" widget="monetary"/>
-                                    <field name="amount" string="Total (Foreign)" widget="monetary" sum="Foreign Total"/>
-                                    <field name="unit_rate_etb" string="Unit Cost (ETB)" widget="monetary"/>
-                                    <field name="amount_etb" string="Total (ETB)" widget="monetary" sum="ETB Total"/>
+                                    <field name="input_currency_id" string="Cost Currency" options="{'no_create': True, 'no_create_edit': True}"/>
+                                    <field name="unit_rate" string="Unit Cost" widget="monetary"/>
+                                    <field name="amount" string="Total" widget="monetary"/>
+                                    <field name="unit_rate_etb" string="Unit Cost (ETB)" widget="monetary" column_invisible="parent.x_boq_currency_mode == 'keep_original'"/>
+                                    <field name="amount_etb" string="Total (ETB)" widget="monetary" column_invisible="parent.x_boq_currency_mode == 'keep_original'"/>
                                     <field name="currency_id" column_invisible="True"/>
                                     <field name="currency_etb_id" column_invisible="True"/>
                                 </list>
@@ -361,7 +557,7 @@
 
 
                         <!-- Tab 6: Summary Sheet -->
-                        <page string="Summary Bills" name="summary_sheet">
+                        <page string="Summary Bills" name="summary_sheet" invisible="1">
                             <h3 class="mb-3">Summary Bills</h3>
                             <field name="x_bill_summary_ids" nolabel="1" readonly="1">
                                 <list create="0" delete="0" edit="0">
@@ -369,8 +565,9 @@
                                     <field name="description" string="Description"/>
                                     <field name="quantity" string="Quantity"/>
                                     <field name="unit" string="Unit"/>
-                                    <field name="amount" string="Total Amount (Foreign)" widget="monetary" sum="Foreign Total"/>
-                                    <field name="amount_etb" string="Total Amount (ETB)" widget="monetary" sum="ETB Total"/>
+                                    <field name="amount" string="Total (Order Currency)" widget="monetary" column_invisible="True"/>
+                                    <field name="currency_totals_display" string="Totals by Currency" column_invisible="parent.x_boq_currency_mode != 'keep_original'"/>
+                                    <field name="amount_etb" string="Total Amount (ETB)" widget="monetary" sum="ETB Total" column_invisible="parent.x_boq_currency_mode == 'keep_original'"/>
                                     <field name="executed_amount_foreign" string="Executed Amount (Foreign)" widget="monetary" sum="Executed Foreign Total"/>
                                     <field name="executed_amount_etb" string="Executed Amount (ETB)" widget="monetary" sum="Executed ETB Total"/>
                                     <field name="currency_id" column_invisible="True"/>
@@ -380,9 +577,11 @@
                             <group col="2" class="mt-0">
                                 <group/>
                                 <group>
-                                    <field name="x_boq_grand_total_etb" string="Grand Total" widget="monetary"/>
-                                    <field name="x_boq_vat_amount_etb" string="15% VAT" widget="monetary"/>
-                                    <field name="x_boq_total_with_vat_etb" string="Total With VAT" widget="monetary"/>
+                                    <field name="x_boq_currency_totals_display" string="Totals by Currency" invisible="x_boq_currency_mode != 'keep_original'"/>
+                                    <field name="x_boq_currency_totals_with_vat_display" string="Totals by Currency with VAT" invisible="x_boq_currency_mode != 'keep_original'"/>
+                                    <field name="x_boq_grand_total_etb" string="Grand Total (ETB)" widget="monetary" invisible="x_boq_currency_mode == 'keep_original'"/>
+                                    <field name="x_boq_vat_amount_etb" string="15% VAT (ETB)" widget="monetary" invisible="x_boq_currency_mode == 'keep_original'"/>
+                                    <field name="x_boq_total_with_vat_etb" string="Total With VAT (ETB)" widget="monetary" invisible="x_boq_currency_mode == 'keep_original'"/>
                                     <field name="x_boq_summary_currency_etb_id" invisible="1"/>
                                 </group>
                             </group>
@@ -393,14 +592,18 @@
                             <group>
                                 <group string="Technical Bid Opening [ACME/OF/74]">
                                     <field name="x_opening_tech_id"/>
+                                    <field name="x_opening_tech_remarks" string="Technical Opening Remarks" placeholder="Add remarks for the technical bid opening..." readonly="1"/>
                                 </group>
                                 <group string="Financial Bid Opening [ACME/OF/75]">
                                     <field name="x_opening_fin_id"/>
+                                    <field name="x_opening_fin_remarks" string="Financial Opening Remarks" placeholder="Add remarks for the financial bid opening..." readonly="1"/>
                                 </group>
                             </group>
                             <group string="Final Outcome Record">
                                 <field name="x_outcome_id"/>
+                                <field name="x_outcome_remarks" string="Outcome Remarks" placeholder="Add remarks about the final tender outcome..." readonly="1"/>
                                 <field name="x_award_letter_attachment_id" filename="name"/>
+                                <field name="x_signed_contract_attachment_id" invisible="x_outcome_type != 'won'"/>
                             </group>
                         </page>
 
@@ -430,7 +633,7 @@
                 <field name="x_tender_number" string="Tender Number"/>
                 <field name="user_id" string="Sales Engineer"/>
                 <separator/>
-                <filter string="Active Tenders" name="filter_active" domain="[('stage_id.x_tender_stage_code', 'not in', ('won_lost',))]"/>
+                <filter string="Active Tenders" name="filter_active" domain="[('stage_id.x_tender_stage_code', 'not in', ('won_lost', 'lost'))]"/>
                 <filter string="Open Bid Security Recovery" name="filter_open_bid_security" domain="[('x_bid_security_return_status', '=', 'open')]"/>
                 <filter string="Library Validity Warnings" name="filter_validity_warnings" domain="[('x_library_validity_warning', '=', True)]"/>
                 <filter string="Won Tenders" name="filter_won" domain="[('x_outcome_type', '=', 'won')]"/>

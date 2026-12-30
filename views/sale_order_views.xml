@@ -9,7 +9,8 @@
                 <button name="action_apply_overall_margin" string="Apply Single Tender Margin" type="object" class="btn-outline-primary" invisible="not x_is_tender_quotation or state not in ('draft', 'sent')"/>
                 <button name="action_create_tender_revision" string="New Tender Revision (R+1)" type="object" class="btn-outline-secondary" invisible="not x_is_tender_quotation"/>
                 <button name="action_approve_tender_quotation" string="Approve Tender Quotation" type="object" class="btn-success" invisible="not x_can_approve_tender_quotation"/>
-                <button name="action_reapprove_expired_tender_quotation" string="Approve Re-quotation (DM)" type="object" class="btn-warning" invisible="not x_can_reapprove_tender_quotation"/>
+                <button name="action_reapprove_expired_tender_quotation" string="Approve Re-quotation (DM)" type="object" class="btn-warning" invisible="not x_can_reapprove_tender_quotation or x_tender_uses_sales_expiry"/>
+                <button name="action_request_tender_expiry_extension" string="Request Tender Validity Extension" type="object" class="btn-warning" invisible="not x_is_tender_quotation or not x_tender_uses_sales_expiry or not is_expired or state not in ('draft', 'sent')"/>
             </xpath>
 
             <xpath expr="//field[@name='partner_id']" position="after">
@@ -18,14 +19,18 @@
                 <field name="x_is_tender_quotation" invisible="1"/>
                 <field name="x_can_approve_tender_quotation" invisible="1"/>
                 <field name="x_can_reapprove_tender_quotation" invisible="1"/>
+                <field name="x_tender_uses_sales_expiry" invisible="1"/>
                 <field name="x_can_confirm_tender_quotation" invisible="1"/>
                 <field name="x_tender_id" invisible="not x_is_tender_quotation" readonly="state != 'draft'"/>
+                <field name="x_tender_boq_package_id" invisible="not x_is_tender_quotation" readonly="1"/>
                 <field name="x_tender_revision" invisible="not x_is_tender_quotation" readonly="1"/>
                 <field name="x_tender_approval_user_id" invisible="not x_is_tender_quotation" readonly="1"/>
                 <field name="x_tender_approval_role" invisible="not x_is_tender_quotation" readonly="1"/>
                 <field name="x_tender_approval_date" invisible="not x_is_tender_quotation" readonly="1"/>
                 <field name="x_tender_approval_amount" invisible="not x_is_tender_quotation" readonly="1"/>
                 <field name="x_tender_requotation_approved_by_id" invisible="not x_is_tender_quotation" readonly="1"/>
+                <field name="x_tender_requotation_reason" invisible="not x_is_tender_quotation or not is_expired or state not in ('draft', 'sent')"/>
+                <field name="x_tender_requotation_approved_reason" invisible="not x_is_tender_quotation or not x_tender_requotation_approved_by_id" readonly="1"/>
             </xpath>
 
             <xpath expr="//field[@name='order_line']//field[@name='product_id']" position="attributes">

@@ -12,6 +12,7 @@
                         <field name="employee_id"/>
                         <field name="department_id"/>
                         <field name="purpose"/>
+                        <field name="purpose_description" placeholder="Explain why this bid security is required for the tender."/>
                     </group>
                     <group string="Dates">
                         <field name="issue_date"/>
@@ -24,15 +25,15 @@
                         <field name="amount"/>
                     </group>
                     <group>
-                        <field name="bank_name"/>
+                        <field name="bank_id" options="{'no_create': False, 'no_create_edit': False}"/>
                     </group>
                 </group>
                 <group string="Approval Workflow (DM Check &amp; DGM/GM Authorize)">
                     <group>
-                        <field name="dm_approver_id"/>
+                        <field name="dm_approver_id" readonly="1"/>
                     </group>
                     <group>
-                        <field name="dgm_gm_approver_id"/>
+                        <field name="dgm_gm_approver_id" readonly="1"/>
                     </group>
                 </group>
                 <footer>

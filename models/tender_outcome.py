@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 
 class TenderOutcome(models.Model):
     _name = 'tender.outcome'
@@ -13,6 +14,38 @@ class TenderOutcome(models.Model):
         ondelete='cascade',
         index=True
     )
+    client_id = fields.Many2one('res.partner', related='tender_id.partner_id', store=True, index=True)
+    company_id = fields.Many2one('res.company', related='tender_id.company_id', store=True, index=True)
+    company_currency_id = fields.Many2one('res.currency', related='company_id.currency_id')
+    win_rate = fields.Float(string='Win Rate (%)', compute='_compute_report_values', store=True, aggregator='avg')
+    awarded_value = fields.Monetary(string='Awarded Value', currency_field='company_currency_id',
+                                    compute='_compute_report_values', store=True)
+    history_consistent = fields.Boolean(string='Outcome Linked Consistently', compute='_compute_history_consistent')
+
+    @api.depends('outcome_type', 'acme_price', 'currency_id', 'company_id', 'company_id.currency_id', 'create_date')
+    def _compute_report_values(self):
+        for rec in self:
+            rec.win_rate = 100.0 if rec.outcome_type == 'won' else 0.0
+            value = rec.acme_price if rec.outcome_type == 'won' else 0.0
+            currency = rec.company_currency_id
+            if value and rec.currency_id and currency and rec.currency_id != currency:
+                value = rec.currency_id._convert(value, currency, rec.company_id,
+                    fields.Date.to_date(rec.create_date) or fields.Date.context_today(rec))
+            rec.awarded_value = value
+
+    @api.depends('tender_id', 'outcome_type', 'winner_name', 'winning_price', 'lost_reason_id',
+                 'award_letter_attachment_id', 'tender_id.x_outcome_id', 'tender_id.x_outcome_type',
+                 'tender_id.x_winner_name', 'tender_id.x_winning_price', 'tender_id.x_lost_reason_id',
+                 'tender_id.x_award_letter_attachment_id')
+    def _compute_history_consistent(self):
+        for rec in self:
+            count = self.sudo().search_count([('tender_id', '=', rec.tender_id.id)]) if rec.tender_id else 0
+            rec.history_consistent = bool(count == 1 and rec.tender_id.x_outcome_id == rec
+                and rec.tender_id.x_outcome_type == rec.outcome_type
+                and (rec.winner_name or False) == (rec.tender_id.x_winner_name or False)
+                and rec.winning_price == rec.tender_id.x_winning_price
+                and rec.lost_reason_id == rec.tender_id.x_lost_reason_id
+                and rec.award_letter_attachment_id == rec.tender_id.x_award_letter_attachment_id)
     name = fields.Char(string="Reference", compute='_compute_name', store=True)
 
     outcome_type = fields.Selection([
@@ -58,6 +91,18 @@ class TenderOutcome(models.Model):
 
     award_letter_attachment_id = fields.Many2one('ir.attachment', string="Award Letter / Official Notice")
     notes = fields.Text(string="Lessons Learned / Analysis")
+    remarks = fields.Text(string="Remarks")
+
+    def write(self, vals):
+        if 'tender_id' in vals and any(rec.tender_id.id != vals['tender_id'] for rec in self):
+            if self.env['crm.lead'].sudo().search_count([('x_outcome_id', 'in', self.ids)]):
+                raise UserError(_('A linked final outcome cannot be moved to another tender.'))
+        protected = {'outcome_type', 'winner_name', 'winning_price', 'lost_reason_id',
+                     'award_letter_attachment_id', 'acme_price', 'currency_id'}
+        if protected.intersection(vals) and not self.env.su and self.env['crm.lead'].sudo().search_count([
+                ('x_outcome_id', 'in', self.ids)]):
+            raise UserError(_('Update linked outcome details through the tender.'))
+        return super().write(vals)
 
     @api.depends('tender_id', 'outcome_type')
     def _compute_name(self):

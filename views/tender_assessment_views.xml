@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <list string="Requirement Assessment Lines" decoration-danger="failure_type == 'mandatory_failure'" decoration-warning="failure_type == 'manageable_risk'">
                 <field name="tender_id"/>
-                <field name="category"/>
+                <field name="category_id" required="1"/>
                 <field name="requirement"/>
                 <field name="source_page_clause"/>
                 <field name="is_mandatory"/>
@@ -27,7 +27,7 @@
                     <group>
                         <group>
                             <field name="tender_id"/>
-                            <field name="category"/>
+                            <field name="category_id" required="1" options="{'no_create': False, 'no_quick_create': False}"/>
                             <field name="source_page_clause"/>
                             <field name="is_mandatory"/>
                         </group>
@@ -40,6 +40,15 @@
                     </group>
                     <group string="Requirement Description">
                         <field name="requirement" nolabel="1"/>
+                    </group>
+                    <group string="Submission Document Details">
+                        <field name="document_source_type"/>
+                        <field name="library_document_id"/>
+                        <field name="document_version"/>
+                        <field name="document_valid_until"/>
+                        <field name="document_due_date"/>
+                        <field name="finance_evidence_required"/>
+                        <field name="finance_evidence_owner_id" invisible="not finance_evidence_required"/>
                     </group>
                     <group string="Gap Analysis &amp; Action Plan">
                         <field name="gap" placeholder="Identified gap or compliance deficiency..."/>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="component_type_stock" model="tender.component.type"><field name="name">Stock</field><field name="code">stock</field><field name="is_stock" eval="True"/></record>
+    <record id="component_type_materials" model="tender.component.type"><field name="name">Materials</field><field name="code">materials</field></record>
+    <record id="component_type_equipment" model="tender.component.type"><field name="name">Equipment</field><field name="code">equipment</field></record>
+    <record id="component_type_labour" model="tender.component.type"><field name="name">Labour</field><field name="code">labour</field></record>
+    <record id="component_type_installation" model="tender.component.type"><field name="name">Installation</field><field name="code">installation</field></record>
+    <record id="component_type_subcontracting" model="tender.component.type"><field name="name">Subcontracting</field><field name="code">subcontracting</field></record>
+    <record id="component_type_transport" model="tender.component.type"><field name="name">Transport</field><field name="code">transport</field></record>
+    <record id="component_type_other" model="tender.component.type"><field name="name">Other Direct Cost</field><field name="code">other</field></record>
+</odoo>

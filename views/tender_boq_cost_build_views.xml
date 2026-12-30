@@ -5,6 +5,10 @@
         <field name="model">sale.order.line</field>
         <field name="arch" type="xml">
             <form string="BOQ Item Cost Build-up">
+                <header>
+                    <button name="action_request_tender_item" type="object" string="Item Request" invisible="product_id"/>
+                    <button name="action_match_tender_product" type="object" string="Match Internal Product" invisible="product_id or not x_boq_product_reference"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <label for="x_item_ref"/>
@@ -16,6 +20,9 @@
                             <field name="order_id" invisible="1"/>
                             <field name="x_bom_id" string="BOM / Cost Build-Up" readonly="1" options="{'no_create': True}"/>
                             <field name="x_bill_no" readonly="1"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="x_boq_product_reference"/>
+                            <field name="x_item_request_id" readonly="1"/>
                             <field name="name" readonly="1"/>
                             <field name="product_uom_qty" readonly="1"/>
                             <field name="product_uom_id" readonly="1"/>
@@ -31,21 +38,42 @@
                         </group>
                     </group>
                     <separator string="BOM Cost Lines"/>
-                    <field name="x_costline_ids" nolabel="1" context="{'default_tender_id': order_id.x_tender_id.id}">
+                    <field name="x_costline_ids" nolabel="1" context="{'default_tender_id': x_tender_id}">
                         <list editable="bottom">
-                            <field name="cost_component" string="Cost Component"/>
-                            <field name="description" string="Description"/>
-                            <field name="product_id" optional="show"/>
-                            <field name="bom_unit" string="Unit"/>
-                            <field name="bom_quantity" string="Quantity"/>
-                            <field name="unit_rate" string="Unit Rate (Foreign)" widget="monetary"/>
-                            <field name="amount" string="Total (Foreign)" widget="monetary" readonly="1" sum="Foreign Total"/>
-                            <field name="unit_rate_etb" string="Unit Rate (ETB)" widget="monetary"/>
-                            <field name="amount_etb" string="Total (ETB)" widget="monetary" readonly="1" sum="ETB Total"/>
+                            <control><create string="Add Cost Line"/></control>
+                            <field name="component_type_id" widget="selection"/>
+                            <field name="is_stock_component" column_invisible="True"/>
+                            <field name="product_id" domain="[('type', '=', 'consu')] if is_stock_component else []" required="is_stock_component"/>
+                            <field name="description" string="Component"/>
+                            <field name="bom_quantity" string="Qty"/>
+                            <field name="input_currency_id" string="Currency" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="unit_rate" string="Unit Cost" widget="monetary" readonly="is_stock_component"/>
+                            <field name="margin_percent" string="Margin (%)"/>
+                            <field name="amount" string="Total Cost" widget="monetary"/>
+                            <field name="amount_etb" string="ETB Equivalent" widget="monetary" sum="ETB Total"/>
+                            <field name="cost_component" column_invisible="True"/>
+                            <field name="unit_rate_etb" column_invisible="True"/>
                             <field name="currency_id" column_invisible="True"/>
                             <field name="currency_etb_id" column_invisible="True"/>
                         </list>
                     </field>
+                    <notebook>
+                        <page string="Excel Source Columns">
+                            <p class="text-muted">Original values and formulas for this imported row.</p>
+                            <field name="x_boq_source_columns_display" readonly="1" nolabel="1"/>
+                        </page>
+                        <page string="Imported Price Components">
+                            <field name="x_boq_price_component_ids" readonly="1" nolabel="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="name"/><field name="source_column"/>
+                                    <field name="source_currency_id"/><field name="source_amount"/>
+                                    <field name="included_in_total"/><field name="amount_etb"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="currency_etb_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
@@ -57,37 +85,33 @@
         <field name="arch" type="xml">
             <form string="Open: All BOQ Costlines">
                 <sheet>
-                    <div class="oe_title"><h1><field name="name"/></h1></div>
-                    <group>
-                        <group string="BOM ITEM">
-                            <field name="tender_id" readonly="1"/>
-                            <field name="sale_order_line_id" readonly="1"/>
-                            <field name="bill_no" readonly="1"/>
-                            <field name="item" readonly="1"/>
-                            <field name="item_description" readonly="1"/>
-                            <field name="unit" readonly="1"/>
-                            <field name="quantity" readonly="1"/>
-                        </group>
-                        <group string="BOM RATES AND AMOUNTS">
-                            <field name="unit_rate_foreign" widget="monetary" readonly="1"/>
-                            <field name="total_amount_foreign" widget="monetary" readonly="1"/>
-                            <field name="unit_rate_etb" widget="monetary" readonly="1"/>
-                            <field name="total_amount_etb" widget="monetary" readonly="1"/>
-                        </group>
+                    <div class="oe_title">
+                        <label for="item" string="BOQ Item"/>
+                        <h1><field name="item" readonly="1"/> · <field name="item_description" readonly="1"/></h1>
+                    </div>
+                    <group col="4">
+                        <field name="bill_no" string="Bill" readonly="1"/>
+                        <field name="quantity" string="BOQ Qty" readonly="1"/>
+                        <field name="unit" string="Unit" readonly="1"/>
+                        <field name="total_amount_etb" string="Cost Total (ETB)" widget="monetary" readonly="1"/>
+                        <field name="currency_totals_display" string="Costs by Currency" readonly="1"/>
+                        <field name="currency_etb_id" invisible="1"/>
                     </group>
-                    <separator string="Cost Components"/>
-                    <field name="line_ids" nolabel="1">
+                    <separator string="Cost Components · Odoo exchange rates"/>
+                    <field name="line_ids" nolabel="1" context="{'default_tender_id': tender_id, 'default_sale_order_line_id': sale_order_line_id}">
                         <list editable="bottom">
-                            <field name="cost_component" string="Cost Component"/>
-                            <field name="description" string="Description"/>
-                            <field name="product_id" optional="show"/>
-                            <field name="bom_unit" string="Unit"/>
+                            <field name="component_type_id" widget="selection"/>
+                            <field name="is_stock_component" column_invisible="True"/>
+                            <field name="product_id" domain="[('type', '=', 'consu')] if is_stock_component else []" required="is_stock_component"/>
+                            <field name="description" string="Component"/>
                             <field name="bom_quantity" string="Qty"/>
-                            <field name="unit_rate" string="Unit Rate (Foreign)" widget="monetary"/>
-                            <field name="amount" string="Total Amount (Foreign)" widget="monetary" readonly="1" sum="Foreign Total"/>
-                            <field name="unit_rate_etb" string="Unit Rate (ETB)" widget="monetary"/>
-                            <field name="amount_etb" string="Total Amount (ETB)" widget="monetary" readonly="1" sum="ETB Total"/>
+                            <field name="input_currency_id" string="Currency" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="unit_rate" string="Unit Cost" widget="monetary" readonly="is_stock_component"/>
                             <field name="margin_percent" string="Margin (%)"/>
+                            <field name="amount" string="Total Cost" widget="monetary" readonly="1" sum="Currency Total"/>
+                            <field name="amount_etb" string="ETB Equivalent" widget="monetary" readonly="1" sum="ETB Total"/>
+                            <field name="cost_component" column_invisible="True"/>
+                            <field name="unit_rate_etb" column_invisible="True"/>
                             <field name="currency_id" column_invisible="True"/>
                             <field name="currency_etb_id" column_invisible="True"/>
                         </list>

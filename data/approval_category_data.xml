@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="0">
+        <record id="approval_cat_tender_checklist" model="approval.category">
+            <field name="name">Tender Submission Document Review</field>
+            <field name="description">Review a completed tender submission document.</field>
+            <field name="requirer_document">required</field>
+            <field name="approval_minimum">1</field>
+        </record>
+        <record id="approval_cat_tender_item_request" model="approval.category">
+            <field name="name">Tender Item Request</field>
+            <field name="description">Request creation of an internal product for an unmatched tender BOQ reference.</field>
+            <field name="has_reference">required</field>
+            <field name="approval_minimum">1</field>
+        </record>
         <!-- 1. Tender document purchase -->
         <record id="approval_cat_tender_doc_purchase" model="approval.category">
             <field name="name">Tender Document Purchase</field>
@@ -10,6 +22,7 @@
             <field name="has_partner">required</field>
             <field name="requirer_document">optional</field>
             <field name="approval_minimum">1</field>
+            <field name="approver_sequence" eval="False"/>
         </record>
 
         <!-- 2. Go / No-Go decision -->

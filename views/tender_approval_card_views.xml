@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tender_approval_card" model="ir.ui.view">
+        <field name="name">approval.request.tender.standalone</field>
+        <field name="model">approval.request</field>
+        <field name="inherit_id" eval="False"/>
+        <field name="mode">primary</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <form string="Tender Approval">
+                <header>
+                    <field name="user_status" invisible="1"/>
+                    <field name="attachment_number" invisible="1"/>
+                    <field name="is_tender_purchase_approval" invisible="1"/>
+                    <field name="x_can_admin_approve_tender" invisible="1"/>
+                    <widget name="attach_document" string="Attach Document" action="message_post" invisible="request_owner_id != uid"/>
+                    <button name="action_confirm" string="Submit" type="object" class="btn-primary" invisible="request_status != 'new'"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary" invisible="request_status != 'pending' or (user_status != 'pending' and not x_can_admin_approve_tender)"/>
+                    <button name="action_refuse" string="Refuse" type="object" invisible="request_status != 'pending' or (user_status != 'pending' and not x_can_admin_approve_tender)"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="request_status in ('new', 'cancel') or request_owner_id != uid"/>
+                    <field name="request_status" widget="statusbar" statusbar_visible="new,pending,approved,refused"/>
+                </header>
+                <sheet>
+                    <field name="x_tender_card_type" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group string="Requester and Tender">
+                        <group>
+                            <field name="request_owner_id" string="Requester" widget="many2one_avatar_user" readonly="1"/>
+                            <field name="x_tender_card_employee_id"/>
+                            <field name="x_tender_card_department_id"/>
+                            <field name="x_tender_card_tender_id"/>
+                            <field name="x_tender_card_client_id"/>
+                        </group>
+                        <group>
+                            <field name="category_id" readonly="1"/>
+                            <field name="date" readonly="1"/>
+                            <field name="x_tender_card_reference"/>
+                            <field name="x_tender_card_currency_id" invisible="1"/>
+                            <field name="x_tender_card_amount" widget="monetary" invisible="x_tender_card_type not in ('document_purchase', 'cpo', 'bank_guarantee', 'pricing', 'cost_review', 'final_amount', 'site_visit')"/>
+                        </group>
+                    </group>
+                    <group string="Document Purchase Details" invisible="x_tender_card_type != 'document_purchase'">
+                        <field name="partner_id" string="Supplier" readonly="1"/>
+                        <field name="x_tender_card_description" string="Purpose Description"/>
+                    </group>
+                    <group string="Bid Security Purpose" invisible="x_tender_card_type not in ('cpo', 'bank_guarantee')">
+                        <field name="partner_id" string="Issuing Entity" readonly="1"/>
+                        <field name="x_tender_card_bank"/>
+                        <field name="x_tender_card_issue_date"/>
+                        <field name="x_tender_card_return_date"/>
+                        <field name="x_tender_card_description" string="Purpose Description"/>
+                    </group>
+                    <group string="Item Request Details" invisible="x_tender_card_type != 'item'">
+                        <field name="x_tender_card_item_ref"/>
+                        <field name="x_tender_card_item_description"/>
+                        <field name="x_tender_card_quantity"/>
+                        <field name="x_tender_card_uom"/>
+                    </group>
+                    <group string="Site Visit Details" invisible="x_tender_card_type != 'site_visit'">
+                        <field name="x_tender_site_visit_id" readonly="1"/>
+                        <field name="location" readonly="1"/>
+                        <field name="x_tender_visit_days"/>
+                        <field name="x_tender_visit_team_ids" widget="many2many_tags"/>
+                        <field name="x_tender_card_description" string="Reason for Visit"/>
+                    </group>
+                    <group string="Go / No-Go Decision" invisible="x_tender_card_type != 'go_no_go'">
+                        <field name="x_tender_decision_id" readonly="1"/>
+                        <field name="x_tender_decision_value"/>
+                        <field name="x_tender_decision_reviewer_id"/>
+                        <field name="x_tender_card_description" string="Decision Justification"/>
+                    </group>
+                    <group string="Submission Document" invisible="x_tender_card_type != 'checklist'">
+                        <field name="x_tender_checklist_id" readonly="1"/>
+                        <field name="x_tender_card_reference"/>
+                    </group>
+                    <group string="Decision" invisible="request_status != 'pending'">
+                        <field name="x_tender_refusal_reason" placeholder="Reason if refusing this request"/>
+                    </group>
+                    <notebook>
+                        <page string="Approvers">
+                            <field name="approver_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="tender_approval_role"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

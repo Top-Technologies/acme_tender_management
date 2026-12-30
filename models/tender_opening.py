@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import models, fields, api, _
+from odoo.exceptions import ValidationError
 
 class TenderOpeningTech(models.Model):
     _name = 'tender.opening.tech'
@@ -16,9 +17,12 @@ class TenderOpeningTech(models.Model):
     name = fields.Char(string="Reference", compute='_compute_name', store=True)
     opening_date = fields.Datetime(string="Technical Opening Date", default=fields.Datetime.now, required=True)
     acme_attendees = fields.Char(string="ACME Attendees")
+    attendee_user_ids = fields.Many2many('res.users', 'tender_tech_opening_attendee_rel',
+                                         'opening_id', 'user_id', string='Attendees')
     bidders_present = fields.Text(string="Bidders Present at Opening")
     read_out_results = fields.Text(string="Technical Results Read Out")
     acme_technical_findings = fields.Text(string="Technical Findings on ACME Bid")
+    remarks = fields.Text(string="Remarks")
     report_attachment_id = fields.Many2one(
         'ir.attachment',
         string="Technical Opening Report [ACME/OF/74]"
@@ -74,9 +78,17 @@ class TenderOpeningFin(models.Model):
         'tender.opening.tech',
         string="Technical Opening Record"
     )
+
+    @api.constrains('tech_opening_id', 'tender_id')
+    def _check_technical_opening_tender(self):
+        for record in self:
+            if record.tech_opening_id and record.tech_opening_id.tender_id != record.tender_id:
+                raise ValidationError(_('Technical and financial openings must belong to the same tender.'))
     name = fields.Char(string="Reference", compute='_compute_name', store=True)
     opening_date = fields.Datetime(string="Financial Opening Date", default=fields.Datetime.now, required=True)
     acme_attendees = fields.Char(string="ACME Attendees")
+    attendee_user_ids = fields.Many2many('res.users', 'tender_fin_opening_attendee_rel',
+                                         'opening_id', 'user_id', string='Attendees')
     bidders_admitted = fields.Text(string="Bidders Admitted to Financial Opening")
     acme_position = fields.Integer(string="ACME Rank / Position", default=1, tracking=True)
     acme_quoted_price = fields.Monetary(string="ACME Quoted Price", currency_field='currency_id')
@@ -87,6 +99,7 @@ class TenderOpeningFin(models.Model):
         string="Financial Opening Report [ACME/OF/75]"
     )
     notes = fields.Text(string="Price Evaluation Remarks")
+    remarks = fields.Text(string="Remarks")
 
     line_ids = fields.One2many(
         'tender.opening.fin.line',

@@ -51,6 +51,7 @@
                     </group>
                     <group string="Post-Mortem &amp; Strategic Notes">
                         <field name="notes" placeholder="Lessons learned, competitor pricing intelligence, delivery terms..."/>
+                        <field name="remarks" placeholder="Additional remarks..."/>
                     </group>
                 </sheet>
                 <chatter/>

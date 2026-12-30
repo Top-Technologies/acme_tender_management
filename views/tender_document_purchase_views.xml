@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_approval_request_tender_purchase" model="ir.ui.view">
+        <field name="name">approval.request.tender.purchase</field>
+        <field name="model">approval.request</field>
+        <field name="inherit_id" ref="approvals.approval_request_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="is_tender_purchase_approval" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
     <record id="view_tender_document_purchase_request_list" model="ir.ui.view">
         <field name="name">tender.document.purchase.request.list</field>
         <field name="model">tender.document.purchase.request</field>
@@ -13,6 +23,7 @@
                 <field name="amount"/>
                 <field name="partner_id"/>
                 <field name="purpose_reference"/>
+                <field name="purpose_description" optional="hide"/>
                 <field name="state" widget="badge" decoration-warning="state in ('pending_dm', 'pending_dgm_gm')" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
             </list>
         </field>
@@ -24,10 +35,13 @@
         <field name="arch" type="xml">
             <form string="Document Purchase Request">
                 <header>
-                    <button name="action_dm_approve" string="Approve (DM)" type="object" class="btn-primary" invisible="state != 'pending_dm'"/>
-                    <button name="action_dgm_gm_approve" string="Approve (DGM / GM)" type="object" class="btn-primary" invisible="state != 'pending_dgm_gm'"/>
-                    <button name="action_reject" string="Reject" type="object" class="btn-danger" invisible="state not in ('pending_dm', 'pending_dgm_gm')"/>
+                    <button name="action_open_odoo_approval" string="Open Odoo Approval" type="object" class="btn-primary" invisible="not approval_request_id"/>
+                    <button name="action_send_to_odoo_approval" string="Send to Odoo Approvals" type="object" class="btn-primary" invisible="approval_request_id or state != 'pending_dm'"/>
+                    <button name="action_dm_approve" string="Approve (DM)" type="object" class="btn-primary" invisible="approval_request_id or state != 'pending_dm'"/>
+                    <button name="action_dgm_gm_approve" string="Approve (DGM / GM)" type="object" class="btn-primary" invisible="approval_request_id or state != 'pending_dgm_gm'"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger" invisible="approval_request_id or state not in ('pending_dm', 'pending_dgm_gm')"/>
                     <field name="state" widget="statusbar" statusbar_visible="pending_dm,pending_dgm_gm,approved"/>
+                    <field name="approval_request_id" invisible="1"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -45,22 +59,37 @@
                             <field name="currency_id" invisible="1"/>
                             <field name="partner_id" readonly="state != 'pending_dm'"/>
                             <field name="purpose_reference" readonly="state != 'pending_dm'"/>
+                            <field name="purpose_description" readonly="state != 'pending_dm'"/>
                             <field name="bill_id" readonly="1" invisible="not bill_id"/>
                         </group>
                     </group>
                     <group string="Two-Level Approval (DM &amp; DGM / GM)">
                         <group>
-                            <field name="dm_approver_id" readonly="state != 'pending_dm'"/>
+                            <field name="dm_approver_id" readonly="1"/>
                             <field name="dm_approved_date" readonly="1"/>
                         </group>
                         <group>
-                            <field name="dgm_gm_approver_id" readonly="state not in ('pending_dm', 'pending_dgm_gm')"/>
+                            <field name="dgm_gm_approver_id" readonly="1"/>
                             <field name="dgm_gm_approved_date" readonly="1"/>
                         </group>
                     </group>
                 </sheet>
                 <chatter/>
             </form>
+        </field>
+    </record>
+    <record id="view_project_bond_tender_link" model="ir.ui.view">
+        <field name="name">project.performance.bond.request.tender.link</field>
+        <field name="model">project.performance.bond.request</field>
+        <field name="inherit_id" ref="project_boq_bom.view_project_performance_bond_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='project_id']" position="after">
+                <field name="tender_id" readonly="state != 'draft'"/>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_link_tender_project" type="object" string="Link Awarded Project"
+                        invisible="state != 'authorized' or project_id or not tender_id"/>
+            </xpath>
         </field>
     </record>
 </odoo>

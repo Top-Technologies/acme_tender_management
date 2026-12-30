@@ -9,8 +9,8 @@
                 <field name="tender_id"/>
                 <field name="decision"/>
                 <field name="state"/>
-                <field name="recommended_by_id"/>
-                <field name="reviewed_by_id"/>
+                <field name="recommended_by_id" readonly="1"/>
+                <field name="reviewed_by_id" readonly="1"/>
                 <field name="reviewed_date"/>
                 <field name="authorized_by_id"/>
                 <field name="approval_date"/>
@@ -24,16 +24,22 @@
         <field name="arch" type="xml">
             <form string="Go / No-Go Decision Record">
                 <header>
+                    <field name="approval_request_id" invisible="1"/>
+                    <button name="action_open_odoo_approval" string="Open Odoo Approval" type="object" class="btn-primary" invisible="not approval_request_id"/>
                     <button name="action_submit_for_review" string="Submit to EDM" type="object" class="btn-primary" invisible="not x_can_submit_for_review"/>
+                    <button name="action_complete_delegated_review" string="Complete Delegated Review" type="object" class="btn-primary" invisible="not x_can_complete_delegated_review"/>
                     <button name="action_review_edm" string="Endorse / Review (EDM)" type="object" class="btn-info" invisible="not x_can_review_edm"/>
-                    <button name="action_approve" string="Authorize Decision (DM / DGM / GM)" type="object" class="btn-success" invisible="not x_can_authorize"/>
-                    <button name="action_reject" string="Reject / No-Go" type="object" class="btn-danger" invisible="not x_can_authorize or decision != 'no_go'"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,reviewed,approved"/>
+                    <button name="action_approve" string="Authorize (DM)" type="object" class="btn-success" invisible="approval_request_id or not x_can_authorize_dm"/>
+                    <button name="action_reject" string="Reject / No-Go" type="object" class="btn-danger" invisible="approval_request_id or not x_can_authorize or decision != 'no_go'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,pending_reviewer,pending_dm,pending_dgm,approved"/>
                 </header>
                 <sheet>
                     <field name="x_can_submit_for_review" invisible="1"/>
                     <field name="x_can_review_edm" invisible="1"/>
                     <field name="x_can_authorize" invisible="1"/>
+                    <field name="x_can_authorize_dm" invisible="1"/>
+                    <field name="x_can_authorize_dgm" invisible="1"/>
+                    <field name="x_can_complete_delegated_review" invisible="1"/>
                     <div class="oe_title">
                         <h1>
                             <field name="name"/>
@@ -42,20 +48,25 @@
                     <group>
                         <group>
                             <field name="tender_id"/>
-                            <field name="decision" widget="radio"/>
-                            <field name="required_approval_role" readonly="state != 'submitted'"/>
+                            <field name="decision" widget="radio" readonly="state == 'approved'"/>
+                            <field name="required_approval_role" invisible="1"/>
                         </group>
                         <group>
-                            <field name="recommended_by_id"/>
-                            <field name="reviewed_by_id"/>
+                            <field name="recommended_by_id" readonly="1"/>
+                            <field name="reviewed_by_id" readonly="1"/>
                             <field name="reviewed_date" readonly="1"/>
+                            <field name="reviewer_id" readonly="not x_can_review_edm or state != 'submitted' or delegated_reviewed_by_id"/>
+                            <field name="delegated_reviewed_by_id" readonly="1"/>
+                            <field name="delegated_review_date" readonly="1"/>
+                            <field name="dm_approved_by_id" readonly="1"/>
+                            <field name="dm_approval_date" readonly="1"/>
                             <field name="authorized_by_id" readonly="1"/>
                             <field name="approval_role" readonly="1"/>
                             <field name="approval_date" readonly="1"/>
                         </group>
                     </group>
                     <group string="Assessment Justification &amp; Strategic Reasons" colspan="2">
-                        <field name="reasons" nolabel="1" colspan="2" class="o_tender_decision_reasons" placeholder="Executive rationale for Go, Conditional Go, or No-Go decision..."/>
+                        <field name="reasons" nolabel="1" colspan="2" class="o_tender_decision_reasons" placeholder="Executive rationale for Go, Conditional Go, or No-Go decision..." readonly="state == 'approved'"/>
                     </group>
                     <notebook>
                         <page string="Conditions &amp; Action Items" name="conditions">
@@ -63,6 +74,7 @@
                                 For Conditional Go decisions, every condition requires an assigned owner.
                                 Saving and authorizing this decision schedules tasks for the owners.
                             </p>
+                            <field name="accepted_assessment_ids" widget="many2many_tags" readonly="state == 'approved'"/>
                             <field name="condition_ids">
                                 <list editable="bottom" decoration-success="is_done">
                                     <field name="name"/>

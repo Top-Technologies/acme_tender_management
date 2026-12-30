@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tender_stage_exception" model="ir.ui.view">
+        <field name="name">tender.stage.exception.form</field>
+        <field name="model">tender.stage.exception</field>
+        <field name="arch" type="xml">
+            <form string="Tender Stage Exception">
+                <field name="can_override_gates" invisible="1"/>
+                <div class="alert alert-warning" role="status" invisible="not can_override_gates">
+                    System administrators can bypass tender stage requirements. The reason is recorded in the chatter. A forced submission does not create a signed-file snapshot.
+                </div>
+                <group>
+                    <field name="tender_id"/>
+                    <field name="stage_id"/>
+                    <field name="outcome_type" invisible="not can_override_gates"/>
+                    <field name="reason"/>
+                </group>
+                <footer><button name="action_apply" type="object" string="Apply Exception" class="btn-primary"/><button string="Cancel" special="cancel"/></footer>
+            </form>
+        </field>
+    </record>
+</odoo>

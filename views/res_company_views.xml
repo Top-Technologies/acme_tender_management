@@ -7,10 +7,15 @@
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="inside">
                 <group string="Tender Approval Roles">
-                    <field name="tender_edm_user_id"/>
-                    <field name="tender_dm_user_id"/>
-                    <field name="tender_dgm_user_id"/>
-                    <field name="tender_gm_user_id"/>
+                    <field name="x_tender_income_account_id"/>
+                    <field name="tender_employee_ids" context="{'default_company_id': id}">
+                        <list editable="bottom">
+                            <field name="name"/>
+                            <field name="job_id"/>
+                            <field name="user_id"/>
+                            <field name="active"/>
+                        </list>
+                    </field>
                 </group>
             </xpath>
         </field>

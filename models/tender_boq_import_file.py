@@ -13,6 +13,15 @@ class TenderBoqImportFile(models.Model):
     file = fields.Binary(string="Workbook", required=True, attachment=True)
     imported_on = fields.Datetime(string="Imported On", required=True, default=fields.Datetime.now)
     imported_by_id = fields.Many2one("res.users", string="Imported By", required=True, default=lambda self: self.env.user)
+    profile_id = fields.Many2one('tender.boq.import.profile', string='Mapping Profile', ondelete='set null')
+    worksheet_name = fields.Char(string='Imported Worksheet')
+    header_row = fields.Integer(string='Header Row')
+    header_depth = fields.Integer(string='Header Rows', default=1)
+    mapping_json = fields.Json(string='Applied Column Mapping')
+    rate_date = fields.Date(string='Exchange Rate Date')
+    vat_handling = fields.Selection([('exclusive', 'VAT Exclusive'), ('inclusive', 'VAT Inclusive')])
+    margin_handling = fields.Selection([('none', 'No Margin'), ('tender', 'Tender Margin Applied')])
+    calculation_summary = fields.Json(string='Import Calculation Summary')
     created_boq_line_ids = fields.One2many(
         "sale.order.line", "x_boq_import_file_id", string="BOQ Lines Created by This Import"
     )

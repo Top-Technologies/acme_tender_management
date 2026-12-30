@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tender_boq_package_list" model="ir.ui.view">
+        <field name="name">tender.boq.package.list</field>
+        <field name="model">tender.boq.package</field>
+        <field name="arch" type="xml">
+            <list string="BOQ Packages">
+                <field name="sequence" widget="handle" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/>
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="template_type"/>
+                <field name="tender_id"/>
+                <field name="item_count"/>
+                <field name="total_etb" widget="monetary"/>
+                <field name="etb_currency_id" column_invisible="True"/>
+                <field name="state" widget="badge"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_tender_boq_package_form" model="ir.ui.view">
+        <field name="name">tender.boq.package.form</field>
+        <field name="model">tender.boq.package</field>
+        <field name="arch" type="xml">
+            <form string="BOQ Package">
+                <header>
+                    <button name="action_generate_boq" string="Generate BOQ" type="object" class="btn-primary" invisible="template_type == 'custom' or not active" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/>
+                    <button name="action_add_native_group" string="Add Bill / Lot" type="object" invisible="template_type == 'custom' or not active" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/>
+                    <button name="action_new_template_revision" string="New Template Revision" type="object" invisible="not active" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/>
+                    <button name="action_open_quotation" string="Open Quotation" type="object" class="btn-primary"/>
+                    <button name="action_duplicate_package" string="Duplicate Package" type="object" class="btn-secondary" groups="acme_tender_management.group_tender_user,acme_tender_management.group_tender_manager"/>
+                    <button name="action_archive_package" string="Archive Package" type="object" invisible="not active" groups="acme_tender_management.group_tender_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Mechanical Equipment"/></h1>
+                        <field name="reference" class="oe_inline"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="tender_id" readonly="1"/>
+                            <field name="description" placeholder="Package scope or description"/>
+                            <field name="template_type"/>
+                        </group>
+                        <group>
+                            <field name="current_order_id" readonly="1"/>
+                            <field name="item_count" readonly="1"/>
+                            <field name="total_etb" widget="monetary" readonly="1"/>
+                            <field name="etb_currency_id" invisible="1"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="BOQ">
+                            <field name="boq_line_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="x_bill_no"/>
+                                    <field name="x_item_ref"/>
+                                    <field name="name"/>
+                                    <field name="product_uom_qty"/>
+                                    <field name="product_uom_id"/>
+                                    <field name="x_boq_unit_rate" widget="monetary"/>
+                                    <field name="x_boq_amount" widget="monetary"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="currency_etb_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="BOM (Cost Build-up)">
+                            <p class="text-muted">Inventory cost components remain available in the cost build-up. Imported template components can be edited from each BOQ line.</p>
+                            <field name="template_component_ids" domain="[('order_id', '=', current_order_id)]" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="item_reference"/><field name="name"/><field name="source_currency_id"/>
+                                    <field name="source_basis"/><field name="source_unit_value"/><field name="source_total_value"/>
+                                    <field name="included_in_total"/><field name="amount_etb"/>
+                                    <field name="currency_etb_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                            <field name="costline_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="item"/>
+                                    <field name="item_description"/>
+                                    <field name="description"/>
+                                    <field name="component_type_id" widget="selection"/>
+                                    <field name="product_id"/>
+                                    <field name="input_currency_id"/>
+                                    <field name="unit_rate" widget="monetary"/>
+                                    <field name="amount" widget="monetary"/>
+                                    <field name="amount_etb" widget="monetary"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="currency_etb_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Summary Bills">
+                            <field name="summary_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="bill_no"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="unit"/>
+                                    <field name="currency_totals_display"/>
+                                    <field name="generated_from_boq" string="Calculated" optional="show"/>
+                                    <field name="amount" string="Recorded Summary"/>
+                                    <field name="calculated_amount" string="Quotation Amount"/>
+                                    <field name="calculated_amount_etb" widget="monetary"/>
+                                    <field name="reconciliation_difference"/>
+                                    <field name="reconciliation_error"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="currency_etb_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

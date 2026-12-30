@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from markupsafe import Markup
 from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 
 
 class TenderDocumentPurchaseWizard(models.TransientModel):
@@ -39,15 +40,15 @@ class TenderDocumentPurchaseWizard(models.TransientModel):
     )
     partner_id = fields.Many2one('res.partner', string='Client Name')
     purpose_reference = fields.Char(string='Purpose / Reference', required=True)
+    purpose_description = fields.Text(string='Purpose Description', required=True)
     dm_approver_id = fields.Many2one(
         'res.users',
         string='DM Approver',
         compute='_compute_dm_approver_id',
         store=True,
-        readonly=False,
-        required=True,
+        readonly=True,
     )
-    dgm_gm_approver_id = fields.Many2one('res.users', string='DGM / GM Approver', required=True)
+    dgm_gm_approver_id = fields.Many2one('res.users', string='DGM / GM Approver', compute='_compute_dgm_gm_approver_id', store=True, readonly=True)
 
     @api.depends('employee_id')
     def _compute_department_id(self):
@@ -57,20 +58,28 @@ class TenderDocumentPurchaseWizard(models.TransientModel):
             elif not rec.department_id:
                 rec.department_id = False
 
-    @api.depends('employee_id', 'department_id')
+    @api.depends('lead_id.company_id', 'lead_id.company_id.tender_employee_ids.job_id',
+                 'lead_id.company_id.tender_employee_ids.user_id')
     def _compute_dm_approver_id(self):
         for rec in self:
-            manager = rec.employee_id.parent_id if rec.employee_id else False
-            dept_manager = rec.department_id.manager_id if rec.department_id else False
-            if manager and manager.user_id:
-                rec.dm_approver_id = manager.user_id
-            elif dept_manager and dept_manager.user_id:
-                rec.dm_approver_id = dept_manager.user_id
-            elif not rec.dm_approver_id:
-                rec.dm_approver_id = False
+            company = rec.lead_id.company_id or self.env.company
+            rec.dm_approver_id = company._get_tender_role_user('dm', required=False)
+
+    @api.depends('lead_id.company_id', 'lead_id.company_id.tender_employee_ids', 'lead_id.company_id.tender_employee_ids.job_id', 'lead_id.company_id.tender_employee_ids.user_id')
+    def _compute_dgm_gm_approver_id(self):
+        for rec in self:
+            company = rec.lead_id.company_id if rec.lead_id else self.env.company
+            rec.dgm_gm_approver_id = company._get_tender_role_user_any(('dgm', 'gm'), required=False)
 
     def action_submit_request(self):
         self.ensure_one()
+        company = self.lead_id.company_id
+        dm = company._get_tender_role_user('dm', required=False)
+        final_approver = company._get_tender_role_user_any(('dgm', 'gm'), required=False)
+        if not (dm or final_approver):
+            raise UserError(_('Configure a DM or DGM / GM for document purchase approval.'))
+        if not self.partner_id:
+            raise UserError(_('Select the document supplier before submitting the purchase request.'))
         req = self.env['tender.document.purchase.request'].create({
             'lead_id': self.lead_id.id,
             'employee_id': self.employee_id.id,
@@ -80,23 +89,25 @@ class TenderDocumentPurchaseWizard(models.TransientModel):
             'currency_id': self.currency_id.id,
             'partner_id': self.partner_id.id if self.partner_id else False,
             'purpose_reference': self.purpose_reference,
-            'dm_approver_id': self.dm_approver_id.id,
-            'dgm_gm_approver_id': self.dgm_gm_approver_id.id,
-            'state': 'pending_dm',
+            'purpose_description': self.purpose_description,
+            'dm_approver_id': dm.id,
+            'dgm_gm_approver_id': final_approver.id,
         })
-        if self.dm_approver_id:
+        for approver in (dm | final_approver):
             req.activity_schedule(
                 'mail.mail_activity_data_todo',
-                user_id=self.dm_approver_id.id,
-                summary=_('DM Approval: Document Purchase Request %s') % req.name,
-                note=_('Please review and approve Document Purchase Request %s for %s (Amount: %.2f %s).')
-                % (req.name, self.purpose_reference, self.amount, self.currency_id.name or ''),
+                user_id=approver.id,
+                summary=_('Document Purchase Approval: %s') % req.name,
+                note=_('Please review and approve Document Purchase Request %s for %s. Purpose: %s (Amount: %.2f %s).')
+                % (req.name, self.purpose_reference, self.purpose_description, self.amount, self.currency_id.name or ''),
             )
         self.lead_id.message_post(
             body=Markup(
                 _(
-                    "<strong>Document Purchase Request %s Created</strong> (Pending DM &amp; DGM/GM Approval)<br/>"
+                    "<strong>Document Purchase Request %s Created</strong> (Pending DM or DGM/GM Approval)<br/>"
                     "• <b>Amount:</b> %.2f %s<br/>"
+                    "• <b>Purpose:</b> %s<br/>"
+                    "• <b>Purpose Description:</b> %s<br/>"
                     "• <b>DM Approver:</b> %s<br/>"
                     "• <b>DGM / GM Approver:</b> %s"
                 )
@@ -105,16 +116,12 @@ class TenderDocumentPurchaseWizard(models.TransientModel):
                 req.name,
                 self.amount,
                 self.currency_id.name or '',
-                self.dm_approver_id.name,
-                self.dgm_gm_approver_id.name,
+                self.purpose_reference,
+                self.purpose_description,
+                dm.name or '—',
+                final_approver.name or '—',
             ),
             message_type='notification',
         )
-        return {
-            'name': _('Document Purchase Request'),
-            'type': 'ir.actions.act_window',
-            'res_model': 'tender.document.purchase.request',
-            'res_id': req.id,
-            'view_mode': 'form',
-            'target': 'current',
-        }
+        req._create_odoo_approval()
+        return req.action_open_odoo_approval()

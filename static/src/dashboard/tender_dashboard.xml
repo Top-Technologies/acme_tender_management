@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="acme_tender_management.TenderDashboard">
+        <div class="o_tender_dashboard p-4 overflow-auto h-100">
+            <div class="o_td_banner d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h2 class="mb-1">Tender Dashboard</h2>
+                    <div class="o_td_subtitle">Tender pipeline, deadlines and recovery</div>
+                </div>
+                <button class="btn btn-light" t-on-click="refresh">
+                    <i class="fa fa-refresh me-1"/> Refresh
+                </button>
+            </div>
+            <div class="row g-3 mb-4">
+                <t t-foreach="cards" t-as="card" t-key="card.key">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <button t-att-class="'o_td_metric o_td_metric_' + card.key + ' w-100 text-start'"
+                                t-on-click="() => this.openMetric(card.key)">
+                            <span class="o_td_metric_icon"><i t-att-class="'fa ' + card.icon"/></span>
+                            <span class="o_td_metric_label" t-esc="card.label"/>
+                            <strong class="o_td_metric_value" t-esc="state.counts[card.key] || 0"/>
+                        </button>
+                    </div>
+                </t>
+            </div>
+            <div class="mb-4">
+                <h4>Open Tender Pipeline</h4>
+                <p class="text-muted">Open a tender to use its workflow actions.</p>
+                <div class="o_td_board d-flex gap-3 overflow-auto pb-3">
+                    <t t-foreach="state.stages" t-as="stage" t-key="stage.id">
+                        <div class="o_td_stage flex-shrink-0">
+                            <div class="o_td_stage_header d-flex justify-content-between align-items-center">
+                                <strong t-esc="stage.name"/>
+                                <button class="o_td_stage_count" t-on-click="() => this.openMetric('open', stage.id)">
+                                    <t t-esc="stage.count"/>
+                                </button>
+                            </div>
+                            <div class="o_td_stage_body">
+                            <t t-foreach="stage.records" t-as="record" t-key="record.id">
+                                <div class="o_td_tender_card">
+                                    <small class="text-muted" t-esc="record.x_tender_code"/>
+                                    <button class="btn btn-link text-start p-0" t-on-click="() => this.openTender(record.id)"
+                                            t-esc="record.name"/>
+                                    <small t-if="record.x_submission_deadline" class="text-muted" t-esc="record.x_submission_deadline"/>
+                                </div>
+                            </t>
+                            <button t-if="stage.count &gt; stage.records.length" class="btn btn-link btn-sm"
+                                    t-on-click="() => this.openMetric('open', stage.id)">View all</button>
+                            <div t-if="stage.terminal" class="small text-muted">Finalize through the tender outcome actions.</div>
+                            <div t-if="!stage.count and !stage.terminal" class="o_td_empty">No tenders</div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <h4>Formal Tender Reports</h4>
+                        <t t-foreach="reports" t-as="report" t-key="report.xmlid">
+                            <button class="btn btn-outline-secondary text-start my-1"
+                                    t-on-click="() => this.openReport(report.xmlid)" t-esc="report.label"/>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- R-08: Tender Performance & Pipeline (Pivot & Graph) -->
+    <!-- Tender Performance & Pipeline (Pivot & Graph) -->
     <record id="view_tender_report_pivot" model="ir.ui.view">
         <field name="name">crm.lead.tender.pivot</field>
         <field name="model">crm.lead</field>
         <field name="arch" type="xml">
-            <pivot string="R-08: Tender Performance &amp; Status">
+            <pivot string="Tender Performance &amp; Status">
                 <field name="stage_id" type="col"/>
                 <field name="partner_id" type="row"/>
                 <field name="expected_revenue" type="measure"/>
@@ -18,22 +18,32 @@
         <field name="name">crm.lead.tender.graph</field>
         <field name="model">crm.lead</field>
         <field name="arch" type="xml">
-            <graph string="R-08: Tender Pipeline" type="bar">
+            <graph string="Tender Pipeline" type="bar">
                 <field name="stage_id"/>
                 <field name="expected_revenue" type="measure"/>
             </graph>
         </field>
     </record>
 
+    <record id="view_tender_pipeline_report_list" model="ir.ui.view">
+        <field name="name">Tender pipeline report</field><field name="model">crm.lead</field><field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0"><field name="x_tender_code"/><field name="name"/><field name="partner_id"/>
+                <field name="stage_id"/><field name="x_doc_purchase_deadline"/><field name="x_site_visit_date"/>
+                <field name="x_submission_deadline"/><field name="x_tech_opening_date"/><field name="x_fin_opening_date"/>
+                <field name="user_id"/><field name="x_outcome_type"/></list>
+        </field>
+    </record>
     <record id="action_report_tender_performance_r08" model="ir.actions.act_window">
-        <field name="name">R-08: Pipeline Performance &amp; Status</field>
+        <field name="name">Pipeline Performance &amp; Status</field>
         <field name="res_model">crm.lead</field>
-        <field name="view_mode">pivot,graph,list</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="view_id" ref="view_tender_pipeline_report_list"/>
         <field name="domain">[('x_is_tender', '=', True)]</field>
         <field name="context">{'search_default_filter_active': 1}</field>
     </record>
 
-    <!-- R-09: Open Bid Security Recovery (Spec Section 8 & 12) -->
+    <!-- Open Bid Security Recovery (Spec Section 8 & 12) -->
     <record id="view_tender_open_bid_security_tree" model="ir.ui.view">
         <field name="name">crm.lead.open.bid.security.list</field>
         <field name="model">crm.lead</field>
@@ -51,6 +61,10 @@
                 <field name="x_bid_security_return_status"/>
                 <field name="stage_id"/>
                 <field name="x_outcome_type"/>
+                <field name="x_security_age_days"/><field name="x_bid_security_return_evidence_id"/><field name="activity_date_deadline"/>
+                <field name="x_bid_security_recovery_owner_id"/>
+                <field name="x_bid_security_recovery_activity_id"/>
+                <field name="x_bid_security_delegation_attachment_id"/>
                 <field name="currency_id" column_invisible="True"/>
                 <button name="action_confirm_bid_security_return" string="Confirm Return" type="object" class="btn-sm btn-success" groups="acme_tender_management.group_tender_finance,acme_tender_management.group_tender_manager"/>
             </list>
@@ -58,21 +72,24 @@
     </record>
 
     <record id="action_report_open_bid_security_r09" model="ir.actions.act_window">
-        <field name="name">R-09: Open Bid Security Recovery</field>
+        <field name="name">Open Bid Security Recovery</field>
         <field name="res_model">crm.lead</field>
         <field name="view_mode">list,pivot,form</field>
         <field name="view_id" ref="view_tender_open_bid_security_tree"/>
         <field name="domain">[('x_is_tender', '=', True), ('x_bid_security_return_status', '=', 'open')]</field>
     </record>
 
-    <!-- R-10: Win/Loss Analysis -->
+    <!-- Win/Loss Analysis -->
     <record id="view_tender_outcome_pivot" model="ir.ui.view">
         <field name="name">tender.outcome.pivot</field>
         <field name="model">tender.outcome</field>
         <field name="arch" type="xml">
-            <pivot string="R-10: Win / Loss Analysis">
+            <pivot string="Win / Loss Analysis">
+                <field name="client_id" type="row"/>
                 <field name="outcome_type" type="col"/>
                 <field name="lost_reason_id" type="row"/>
+                <field name="win_rate" type="measure"/>
+                <field name="awarded_value" type="measure"/>
                 <field name="acme_price" type="measure"/>
                 <field name="winning_price" type="measure"/>
                 <field name="price_variance" type="measure"/>
@@ -84,17 +101,36 @@
         <field name="name">tender.outcome.graph</field>
         <field name="model">tender.outcome</field>
         <field name="arch" type="xml">
-            <graph string="R-10: Win / Loss Breakdown" type="pie">
+            <graph string="Win / Loss Breakdown" type="pie">
                 <field name="outcome_type"/>
                 <field name="acme_price" type="measure"/>
             </graph>
         </field>
     </record>
+    <record id="view_tender_outcome_report_list" model="ir.ui.view">
+        <field name="name">Tender outcome history</field><field name="model">tender.outcome</field>
+        <field name="arch" type="xml">
+            <list create="0"><field name="tender_id"/><field name="client_id"/>
+                <field name="outcome_type"/><field name="awarded_value"/><field name="company_currency_id" column_invisible="True"/>
+                <field name="winner_name"/><field name="winning_price"/><field name="history_consistent"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_tender_outcome_report_search" model="ir.ui.view">
+        <field name="name">Tender outcome search</field><field name="model">tender.outcome</field>
+        <field name="arch" type="xml">
+            <search><field name="client_id"/><field name="tender_id"/>
+                <filter name="by_client" string="Client" context="{'group_by': 'client_id'}"/>
+            </search>
+        </field>
+    </record>
 
     <record id="action_report_win_loss_r10" model="ir.actions.act_window">
-        <field name="name">R-10: Win / Loss Analysis</field>
+        <field name="name">Win / Loss Analysis</field>
         <field name="res_model">tender.outcome</field>
-        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="view_id" ref="view_tender_outcome_pivot"/>
+        <field name="search_view_id" ref="view_tender_outcome_report_search"/>
     </record>
 
     <!-- Completeness Check: BOQ Lines without Cost (Spec Section 7.4 & 12) -->
@@ -102,16 +138,58 @@
         <field name="name">Completeness Check: BOQ Lines without Cost</field>
         <field name="res_model">sale.order.line</field>
         <field name="view_mode">list,form</field>
-        <field name="domain">[('order_id.x_is_tender_quotation', '=', True), ('x_cost_built', '=', False), ('display_type', '=', False), ('product_id', '!=', False)]</field>
+        <field name="domain">[('order_id.x_is_tender_quotation', '=', True), ('display_type', '=', False), ('x_is_current_active_tender_line', '=', True)]</field>
     </record>
 
-    <!-- Library Expiry Review (Spec Section 7.3 & 12) -->
+    <record id="view_tender_cost_completeness_list" model="ir.ui.view">
+        <field name="name">Tender cost completeness</field><field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="x_tender_id"/><field name="order_id"/><field name="name"/>
+                <field name="x_cost_built"/><field name="x_tender_pricing_basis_status"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_tender_cost_completeness_search" model="ir.ui.view">
+        <field name="name">Tender cost completeness search</field><field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <search><field name="x_tender_id"/>
+                <filter name="missing_cost" string="Missing Cost" domain="[('x_cost_built', '=', False)]"/>
+                <filter name="by_tender" string="Tender" context="{'group_by': 'x_tender_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_report_boq_completeness" model="ir.actions.act_window">
+        <field name="view_id" ref="view_tender_cost_completeness_list"/>
+        <field name="search_view_id" ref="view_tender_cost_completeness_search"/>
+        <field name="context">{'search_default_by_tender': 1}</field>
+    </record>
+
+    <record id="view_tender_library_renewal_list" model="ir.ui.view">
+        <field name="name">Tender library renewal review</field><field name="model">documents.document</field><field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0"><field name="name" readonly="1"/>
+                <field name="tender_valid_until"/><field name="tender_renewal_owner_id"/><field name="tender_linked_lead_ids" widget="many2many_tags" readonly="1"/></list>
+        </field>
+    </record>
     <record id="action_report_library_expiry" model="ir.actions.act_window">
-        <field name="name">Library Validity &amp; Expiry Review</field>
-        <field name="res_model">tender.checklist</field>
-        <field name="view_mode">list,form</field>
-        <field name="domain">[('validity_date', '!=', False)]</field>
-        <field name="context">{'search_default_group_by_validity': 1}</field>
+        <field name="name">Library Validity Review</field>
+        <field name="res_model">documents.document</field><field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_tender_library_renewal_list"/>
+        <field name="domain">[('tender_valid_until', '!=', False)]</field>
+        <field name="context">{'search_default_expiring_soon': 1}</field>
+    </record>
+    <record id="view_tender_library_expiry_search" model="ir.ui.view">
+        <field name="name">Tender library expiry search</field><field name="model">documents.document</field>
+        <field name="arch" type="xml">
+            <search><field name="name"/><field name="tender_renewal_owner_id"/>
+                <filter name="expiring_soon" string="Expiring within 30 days or overdue"
+                        domain="[('tender_valid_until', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_report_library_expiry" model="ir.actions.act_window">
+        <field name="search_view_id" ref="view_tender_library_expiry_search"/>
     </record>
 </odoo>
 

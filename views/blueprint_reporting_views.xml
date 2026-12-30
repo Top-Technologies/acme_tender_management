@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_blueprint_crm_report_pivot" model="ir.ui.view">
+        <field name="name">crm.lead.blueprint.reporting.pivot</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <pivot string="CRM Analysis">
+                <field name="team_id" type="row"/>
+                <field name="user_id" type="row"/>
+                <field name="create_date" interval="month" type="col"/>
+                <field name="expected_revenue" type="measure"/>
+                <field name="prorated_revenue" type="measure"/>
+                <field name="day_open" type="measure"/>
+                <field name="day_close" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_blueprint_crm_report_search" model="ir.ui.view">
+        <field name="name">crm.lead.blueprint.reporting.search</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="team_id"/>
+                <field name="source_id"/>
+                <field name="campaign_id"/>
+                <filter name="open" string="Open" domain="[('active', '=', True), ('stage_id.is_won', '=', False)]"/>
+                <filter name="no_activity" string="No Next Activity" domain="[('activity_state', '=', False)]"/>
+                <filter name="overdue" string="Overdue Activities" domain="[('activity_state', '=', 'overdue')]"/>
+                <separator/>
+                    <filter name="source" string="Source" context="{'group_by': 'source_id'}"/>
+                    <filter name="campaign" string="Campaign" context="{'group_by': 'campaign_id'}"/>
+                    <filter name="team" string="Sales Team" context="{'group_by': 'team_id'}"/>
+                    <filter name="salesperson" string="Salesperson" context="{'group_by': 'user_id'}"/>
+                    <filter name="stage" string="Stage" context="{'group_by': 'stage_id'}"/>
+                    <filter name="month" string="Created Month" context="{'group_by': 'create_date:month'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_blueprint_r01" model="ir.actions.act_window">
+        <field name="name">Lead Conversion by Source</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">pivot,list,form</field>
+        <field name="view_id" ref="view_blueprint_crm_report_pivot"/>
+        <field name="search_view_id" ref="view_blueprint_crm_report_search"/>
+        <field name="domain">[('x_is_tender', '=', False)]</field>
+        <field name="context">{'active_test': False, 'group_by': ['source_id', 'campaign_id']}</field>
+    </record>
+    <record id="action_blueprint_r02" model="ir.actions.act_window">
+        <field name="name">Win Rate and Cycle Time</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">pivot,list,form</field>
+        <field name="view_id" ref="view_blueprint_crm_report_pivot"/>
+        <field name="search_view_id" ref="view_blueprint_crm_report_search"/>
+        <field name="domain">[('x_is_tender', '=', False), ('type', '=', 'opportunity'), '|', ('stage_id.is_won', '=', True), ('active', '=', False)]</field>
+        <field name="context">{'active_test': False, 'group_by': ['team_id', 'stage_id']}</field>
+    </record>
+    <record id="action_blueprint_r03" model="ir.actions.act_window">
+        <field name="name">Follow-up Compliance</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="search_view_id" ref="view_blueprint_crm_report_search"/>
+        <field name="domain">[('x_is_tender', '=', False), ('active', '=', True), ('stage_id.is_won', '=', False), ('activity_state', 'in', [False, 'overdue'])]</field>
+    </record>
+    <record id="action_blueprint_r05" model="ir.actions.act_window">
+        <field name="name">Pipeline and Forecast</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">pivot,list,form</field>
+        <field name="view_id" ref="view_blueprint_crm_report_pivot"/>
+        <field name="search_view_id" ref="view_blueprint_crm_report_search"/>
+        <field name="domain">[('x_is_tender', '=', False), ('type', '=', 'opportunity'), ('active', '=', True), ('stage_id.is_won', '=', False)]</field>
+    </record>
+    <record id="view_blueprint_sales_pivot" model="ir.ui.view">
+        <field name="name">sale.order.blueprint.reporting.pivot</field>
+        <field name="model">sale.order</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <pivot string="Sales Analysis">
+                <field name="team_id" type="row"/>
+                <field name="user_id" type="row"/>
+                <field name="date_order" type="col" interval="month"/>
+                <field name="state" type="col"/>
+                <field name="amount_untaxed" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_blueprint_r04" model="ir.actions.act_window">
+        <field name="name">Quotation Expiry</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="domain">[('state', 'in', ['draft', 'sent']), ('validity_date', '!=', False), ('validity_date', '&lt;=', (context_today() + relativedelta(days=7)).strftime('%Y-%m-%d'))]</field>
+    </record>
+    <record id="action_blueprint_r06" model="ir.actions.act_window">
+        <field name="name">Ordered Revenue</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">pivot,list,form</field>
+        <field name="view_id" ref="view_blueprint_sales_pivot"/>
+        <field name="domain">[('state', '=', 'sale')]</field>
+    </record>
+    <record id="action_blueprint_r07" model="ir.actions.act_window">
+        <field name="name">Quotations and Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">pivot,list,form</field>
+        <field name="view_id" ref="view_blueprint_sales_pivot"/>
+        <field name="domain">[('state', 'in', ['sent', 'sale'])]</field>
+    </record>
+    <menuitem id="menu_blueprint_sales_reporting" name="Sales and CRM Analysis"
+              parent="menu_tender_reports" sequence="60"/>
+    <menuitem id="menu_blueprint_r01" name="Lead Conversion by Source" parent="menu_blueprint_sales_reporting" action="action_blueprint_r01"/>
+    <menuitem id="menu_blueprint_r02" name="Win Rate and Cycle Time" parent="menu_blueprint_sales_reporting" action="action_blueprint_r02"/>
+    <menuitem id="menu_blueprint_r03" name="Follow-up Compliance" parent="menu_blueprint_sales_reporting" action="action_blueprint_r03"/>
+    <menuitem id="menu_blueprint_r04" name="Quotation Expiry" parent="menu_blueprint_sales_reporting" action="action_blueprint_r04"/>
+    <menuitem id="menu_blueprint_r05" name="Pipeline and Forecast" parent="menu_blueprint_sales_reporting" action="action_blueprint_r05"/>
+    <menuitem id="menu_blueprint_r06" name="Ordered Revenue" parent="menu_blueprint_sales_reporting" action="action_blueprint_r06"/>
+    <menuitem id="menu_blueprint_r07" name="Quotations and Orders" parent="menu_blueprint_sales_reporting" action="action_blueprint_r07"/>
+</odoo>

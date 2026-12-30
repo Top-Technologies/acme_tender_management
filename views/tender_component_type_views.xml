@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tender_component_type_list" model="ir.ui.view">
+        <field name="name">tender.component.type.list</field>
+        <field name="model">tender.component.type</field>
+        <field name="arch" type="xml">
+            <list><field name="sequence" widget="handle"/><field name="name"/><field name="code"/><field name="is_stock"/><field name="active"/></list>
+        </field>
+    </record>
+    <record id="view_tender_component_type_form" model="ir.ui.view">
+        <field name="name">tender.component.type.form</field>
+        <field name="model">tender.component.type</field>
+        <field name="arch" type="xml">
+            <form><sheet><group><field name="name"/><field name="code"/><field name="is_stock"/><field name="active"/><field name="sequence"/></group></sheet></form>
+        </field>
+    </record>
+</odoo>

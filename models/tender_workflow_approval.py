@@ -10,6 +10,7 @@ class TenderWorkflowApproval(models.Model):
     _order = 'create_date desc, id desc'
 
     tender_id = fields.Many2one('crm.lead', required=True, ondelete='cascade', index=True, tracking=True)
+    company_id = fields.Many2one(related='tender_id.company_id', store=True, readonly=True, index=True)
     approval_type = fields.Selection([
         ('document_purchase', 'Tender Document Purchase'),
         ('site_visit', 'Tender Site Visit'),
@@ -46,7 +47,7 @@ class TenderWorkflowApproval(models.Model):
         )
 
     def _configured_user(self, role):
-        return getattr(self.tender_id.company_id, 'tender_%s_user_id' % role, False)
+        return self.tender_id.company_id._get_tender_role_user(role, required=not self._is_tender_admin())
 
     def _check_role(self, role, action):
         self.ensure_one()

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="bank_commercial_bank_ethiopia" model="tender.bank"><field name="name">Commercial Bank of Ethiopia</field></record>
+    <record id="bank_awash_bank" model="tender.bank"><field name="name">Awash Bank</field></record>
+    <record id="bank_bank_of_abyssinia" model="tender.bank"><field name="name">Bank of Abyssinia</field></record>
+    <record id="bank_dashen_bank" model="tender.bank"><field name="name">Dashen Bank</field></record>
+    <record id="bank_hibret_bank" model="tender.bank"><field name="name">Hibret Bank</field></record>
+    <record id="bank_wegagen_bank" model="tender.bank"><field name="name">Wegagen Bank</field></record>
+    <record id="bank_nib_international_bank" model="tender.bank"><field name="name">Nib International Bank</field></record>
+    <record id="bank_cooperative_bank_oromia" model="tender.bank"><field name="name">Cooperative Bank of Oromia</field></record>
+    <record id="bank_oromia_bank" model="tender.bank"><field name="name">Oromia Bank</field></record>
+    <record id="bank_zemen_bank" model="tender.bank"><field name="name">Zemen Bank</field></record>
+    <record id="bank_bunna_bank" model="tender.bank"><field name="name">Bunna Bank</field></record>
+    <record id="bank_berhan_bank" model="tender.bank"><field name="name">Berhan Bank</field></record>
+    <record id="bank_addis_international_bank" model="tender.bank"><field name="name">Addis International Bank</field></record>
+    <record id="bank_enat_bank" model="tender.bank"><field name="name">Enat Bank</field></record>
+    <record id="bank_debub_global_bank" model="tender.bank"><field name="name">Debub Global Bank</field></record>
+    <record id="bank_lion_international_bank" model="tender.bank"><field name="name">Lion International Bank</field></record>
+    <record id="bank_amhara_bank" model="tender.bank"><field name="name">Amhara Bank</field></record>
+    <record id="bank_siinqee_bank" model="tender.bank"><field name="name">Siinqee Bank</field></record>
+    <record id="bank_zamzam_bank" model="tender.bank"><field name="name">ZamZam Bank</field></record>
+    <record id="bank_goh_betoch_bank" model="tender.bank"><field name="name">Goh Betoch Bank</field></record>
+    <record id="bank_tsehay_bank" model="tender.bank"><field name="name">Tsehay Bank</field></record>
+    <record id="bank_hijra_bank" model="tender.bank"><field name="name">Hijra Bank</field></record>
+    <record id="bank_ahadu_bank" model="tender.bank"><field name="name">Ahadu Bank</field></record>
+    <record id="bank_shabelle_bank" model="tender.bank"><field name="name">Shabelle Bank</field></record>
+    <record id="bank_tsedey_bank" model="tender.bank"><field name="name">Tsedey Bank</field></record>
+    <record id="bank_rammis_bank" model="tender.bank"><field name="name">Rammis Bank</field></record>
+</odoo>

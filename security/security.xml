@@ -3,7 +3,7 @@
     <!-- Tender / User: Sales Engineer, Office Manager -->
     <record id="group_tender_user" model="res.groups">
         <field name="name">Tender / User</field>
-        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('approvals.group_approval_user'))]"/>
         <field name="comment">Create and edit own tenders, checklists, cost build-up, and recovery activities.</field>
     </record>
 
@@ -17,7 +17,7 @@
     <!-- Tender / Approver: DM, DGM, GM -->
     <record id="group_tender_approver" model="res.groups">
         <field name="name">Tender / Approver (DM / DGM / GM)</field>
-        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('approvals.group_approval_user'))]"/>
         <field name="comment">Authorize Go/No-Go decisions, approve pricing basis, sign packages, and approve bid security.</field>
     </record>
 
@@ -38,7 +38,7 @@
     <!-- Tender / Administrator: System Administrator -->
     <record id="group_tender_manager" model="res.groups">
         <field name="name">Tender / Administrator</field>
-        <field name="implied_ids" eval="[(4, ref('group_tender_approver')), (4, ref('group_tender_library_owner'))]"/>
+        <field name="implied_ids" eval="[(4, ref('group_tender_user')), (4, ref('group_tender_reviewer')), (4, ref('group_tender_approver')), (4, ref('group_tender_finance')), (4, ref('group_tender_library_owner'))]"/>
         <field name="all_user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         <field name="comment">Full administrative control over ACME Tender Management.</field>
     </record>
@@ -68,5 +68,79 @@
         <field name="model_id" ref="sale.model_sale_order_line"/>
         <field name="domain_force">[(1, '=', 1)] if user.has_group('base.group_system') else [('order_id.x_is_tender_quotation', '=', True)]</field>
         <field name="groups" eval="[(4, ref('group_tender_user')), (4, ref('group_tender_reviewer')), (4, ref('group_tender_approver')), (4, ref('group_tender_finance')), (4, ref('group_tender_manager'))]"/>
+    </record>
+    <record id="rule_tender_boq_package_company" model="ir.rule">
+        <field name="name">Tender BOQ packages: allowed companies</field>
+        <field name="model_id" ref="model_tender_boq_package"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_tender_user')), (4, ref('group_tender_reviewer')), (4, ref('group_tender_approver')), (4, ref('group_tender_finance')), (4, ref('group_tender_manager'))]"/>
+    </record>
+    <record id="rule_tender_boq_import_profile_company" model="ir.rule">
+        <field name="name">BOQ import mappings: allowed companies</field>
+        <field name="model_id" ref="model_tender_boq_import_profile"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_tender_user')), (4, ref('group_tender_manager'))]"/>
+    </record>
+    <record id="rule_tender_boq_price_component_company" model="ir.rule">
+        <field name="name">BOQ imported prices: allowed companies</field>
+        <field name="model_id" ref="model_tender_boq_price_component"/>
+        <field name="domain_force">[('sale_order_line_id.company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_tender_user')), (4, ref('group_tender_reviewer')), (4, ref('group_tender_approver')), (4, ref('group_tender_finance')), (4, ref('group_tender_manager'))]"/>
+    </record>
+    <record id="rule_tender_workflow_approval_company" model="ir.rule">
+        <field name="name">Tender workflow approvals: allowed companies</field>
+        <field name="model_id" ref="model_tender_workflow_approval"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_tender_submission_snapshot_company" model="ir.rule">
+        <field name="name">Submitted tender files: allowed companies</field>
+        <field name="model_id" ref="model_tender_submission_snapshot"/>
+        <field name="domain_force">[('tender_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_assessment_tender_company_global" model="ir.rule">
+        <field name="name">Tender assessment: allowed companies</field>
+        <field name="model_id" ref="model_tender_assessment"/>
+        <field name="domain_force">[('tender_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_checklist_tender_company_global" model="ir.rule">
+        <field name="name">Tender checklist: allowed companies</field>
+        <field name="model_id" ref="model_tender_checklist"/>
+        <field name="domain_force">[('tender_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_outcome_tender_company_global" model="ir.rule">
+        <field name="name">Tender outcome: allowed companies</field>
+        <field name="model_id" ref="model_tender_outcome"/>
+        <field name="domain_force">[('tender_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_purchase_tender_company_global" model="ir.rule">
+        <field name="name">Tender purchase: allowed companies</field>
+        <field name="model_id" ref="model_tender_document_purchase_request"/>
+        <field name="domain_force">[('lead_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_visit_tender_company_global" model="ir.rule">
+        <field name="name">Tender visit: allowed companies</field>
+        <field name="model_id" ref="model_tender_site_visit_request"/>
+        <field name="domain_force">[('lead_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tech_tender_company_global" model="ir.rule">
+        <field name="name">Tender tech: allowed companies</field>
+        <field name="model_id" ref="model_tender_opening_tech"/>
+        <field name="domain_force">[('tender_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_fin_tender_company_global" model="ir.rule">
+        <field name="name">Tender fin: allowed companies</field>
+        <field name="model_id" ref="model_tender_opening_fin"/>
+        <field name="domain_force">[('tender_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tech_line_tender_company_global" model="ir.rule">
+        <field name="name">Tender tech_line: allowed companies</field>
+        <field name="model_id" ref="model_tender_opening_tech_line"/>
+        <field name="domain_force">[('opening_id.tender_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_fin_line_tender_company_global" model="ir.rule">
+        <field name="name">Tender fin_line: allowed companies</field>
+        <field name="model_id" ref="model_tender_opening_fin_line"/>
+        <field name="domain_force">[('opening_id.tender_id.company_id', 'in', company_ids)]</field>
     </record>
 </odoo>

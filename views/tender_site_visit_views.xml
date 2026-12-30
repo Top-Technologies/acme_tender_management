@@ -13,12 +13,15 @@
         <field name="arch" type="xml">
             <form string="Site Visit Request &amp; Approval Form (ACME/OF/71)">
                 <header>
+                    <field name="approval_request_id" invisible="1"/>
+                    <button name="action_open_odoo_approval" string="Open Odoo Approval" type="object" class="btn-primary"
+                            invisible="not approval_request_id"/>
                     <button name="action_approve" string="Approve" type="object" class="btn-primary"
-                            invisible="state not in ('submitted', 'pending')"/>
+                            invisible="approval_request_id or state not in ('submitted', 'pending')"/>
                     <button name="action_pend" string="Pend" type="object" class="btn-secondary"
                             invisible="state != 'submitted'"/>
                     <button name="action_reject" string="Reject" type="object" class="btn-danger"
-                            invisible="state not in ('submitted', 'pending')"/>
+                            invisible="approval_request_id or state not in ('submitted', 'pending')"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,submitted,pending,approved"/>
                 </header>
                 <sheet>
@@ -45,15 +48,17 @@
                             <field name="total_cost" readonly="state != 'draft'"/>
                             <field name="team_member_ids" widget="many2many_tags" readonly="state != 'draft'"/>
                             <field name="remark" readonly="state != 'draft'"/>
+                            <field name="completed_date" invisible="state != 'approved'"/>
+                            <field name="report_attachment_id" invisible="state != 'approved'"/>
                         </group>
                     </group>
                     <group>
                         <group string="Requested By">
-                            <field name="requested_by_id" readonly="state != 'draft'"/>
+                            <field name="requested_by_id" readonly="1"/>
                             <field name="request_date" readonly="state != 'draft'"/>
                         </group>
                         <group string="Approval">
-                            <field name="approver_id" readonly="state not in ('draft', 'submitted', 'pending')"/>
+                            <field name="approver_id" readonly="1"/>
                             <field name="approval_remark" readonly="state in ('approved', 'rejected')"/>
                             <field name="approved_by_id" readonly="1" invisible="not approved_by_id"/>
                             <field name="approval_date" readonly="1" invisible="not approval_date"/>
@@ -112,11 +117,11 @@
                 </group>
                 <group>
                     <group string="Requested By">
-                        <field name="requested_by_id"/>
+                        <field name="requested_by_id" readonly="1"/>
                         <field name="request_date"/>
                     </group>
                     <group string="Approver">
-                        <field name="approver_id"/>
+                        <field name="approver_id" readonly="1"/>
                     </group>
                 </group>
                 <footer>

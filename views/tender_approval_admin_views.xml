@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_admin_tender_approvals" model="ir.actions.act_window">
+        <field name="name">Tender Approvals</field>
+        <field name="res_model">approval.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_tender_card_type', '!=', False)]</field>
+    </record>
+    <menuitem id="menu_admin_tender_approvals" name="Tender Approvals"
+              parent="approvals.approvals_menu_root" action="action_admin_tender_approvals"
+              groups="base.group_system" sequence="25"/>
+    <record id="rule_system_tender_approval_read" model="ir.rule">
+        <field name="name">System administrators: read tender approvals</field>
+        <field name="model_id" ref="approvals.model_approval_request"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[('x_tender_card_type', '!=', False)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

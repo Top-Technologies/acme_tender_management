@@ -6,8 +6,15 @@
         <field name="inherit_id" ref="crm.crm_stage_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='is_won']" position="after">
-                <field name="x_is_tender_stage"/>
-                <field name="x_tender_stage_code" invisible="not x_is_tender_stage"/>
+                <field name="x_is_standard_tender_stage" invisible="1"/>
+                <field name="x_is_tender_stage" readonly="x_is_standard_tender_stage"/>
+                <field name="x_tender_stage_code" invisible="not x_is_tender_stage" readonly="x_is_standard_tender_stage"/>
+            </xpath>
+            <xpath expr="//field[@name='is_won']" position="attributes">
+                <attribute name="readonly">x_is_standard_tender_stage</attribute>
+            </xpath>
+            <xpath expr="//field[@name='is_won']" position="after">
+                <field name="sequence" readonly="x_is_standard_tender_stage"/>
             </xpath>
         </field>
     </record>
@@ -18,8 +25,12 @@
         <field name="inherit_id" ref="crm.crm_stage_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='is_won']" position="after">
-                <field name="x_is_tender_stage"/>
-                <field name="x_tender_stage_code"/>
+                <field name="x_is_standard_tender_stage" column_invisible="True"/>
+                <field name="x_is_tender_stage" readonly="x_is_standard_tender_stage"/>
+                <field name="x_tender_stage_code" readonly="x_is_standard_tender_stage"/>
+            </xpath>
+            <xpath expr="//field[@name='is_won']" position="attributes">
+                <attribute name="readonly">x_is_standard_tender_stage</attribute>
             </xpath>
         </field>
     </record>

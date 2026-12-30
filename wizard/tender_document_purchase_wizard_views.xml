@@ -10,21 +10,22 @@
                 <group>
                     <group>
                         <field name="employee_id"/>
-                        <field name="department_id"/>
+                        <field name="department_id" readonly="1"/>
                         <field name="date"/>
                     </group>
                     <group>
                         <field name="amount"/>
-                        <field name="partner_id"/>
+                            <field name="partner_id" string="Document Supplier" required="1"/>
                         <field name="purpose_reference"/>
+                        <field name="purpose_description" placeholder="Describe what is being purchased and why it is needed for this tender."/>
                     </group>
                 </group>
-                <group string="Approvers (DM &amp; DGM / GM)">
+                    <group string="Approvers (DM or DGM / GM)">
                     <group>
-                        <field name="dm_approver_id"/>
+                        <field name="dm_approver_id" readonly="1"/>
                     </group>
                     <group>
-                        <field name="dgm_gm_approver_id"/>
+                        <field name="dgm_gm_approver_id" readonly="1"/>
                     </group>
                 </group>
                 <footer>

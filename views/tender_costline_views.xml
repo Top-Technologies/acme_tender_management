@@ -9,11 +9,15 @@
                 <field name="bill_no" string="Bill No"/>
                 <field name="item" string="Item"/>
                 <field name="item_description" string="Item Description"/>
+                <field name="component_type_id" widget="selection"/>
+                <field name="product_id"/>
                 <field name="bom_unit" string="Unit"/>
                 <field name="bom_quantity" string="Qty"/>
-                <field name="unit_rate" string="Unit Rate (Foreign)" widget="monetary"/>
-                <field name="amount" string="Total Amount (Foreign)" widget="monetary" sum="Foreign Total"/>
-                <field name="unit_rate_etb" string="Unit Rate (ETB)" widget="monetary"/>
+                <field name="input_currency_id" string="Cost Currency" options="{'no_create': True, 'no_create_edit': True}"/>
+                <field name="unit_rate" string="Unit Rate" widget="monetary"/>
+                <field name="margin_percent" string="Margin (%)"/>
+                <field name="amount" string="Total Amount" widget="monetary"/>
+                <field name="unit_rate_etb" string="Unit Rate (ETB)" widget="monetary" readonly="1"/>
                 <field name="amount_etb" string="Total Amount (ETB)" widget="monetary" sum="ETB Total"/>
                 <field name="currency_id" column_invisible="True"/>
                 <field name="currency_etb_id" column_invisible="True"/>
@@ -34,15 +38,23 @@
                             <field name="bill_no" readonly="1"/>
                             <field name="item"/>
                             <field name="item_description"/>
-                            <field name="component_type"/>
+                            <field name="component_type_id" widget="selection"/>
+                            <field name="is_stock_component" invisible="1"/>
+                            <field name="product_id" domain="[('type', '=', 'consu')] if is_stock_component else []" required="is_stock_component"/>
+                            <button name="action_refresh_last_purchase_price" string="Refresh Unit Cost" type="object" invisible="not is_stock_component or not product_id"/>
                             <field name="description" string="Cost Component"/>
                             <field name="bom_unit"/>
                             <field name="bom_quantity" string="Qty"/>
+                            <field name="quantity_basis"/>
+                            <field name="effective_quantity" readonly="1"/>
                         </group>
                         <group string="BOM Rates and Amounts">
-                            <field name="unit_rate" string="Unit Rate (Foreign)" widget="monetary"/>
-                            <field name="amount" string="Total Amount (Foreign)" widget="monetary" readonly="1"/>
-                            <field name="unit_rate_etb" string="Unit Rate (ETB)" widget="monetary"/>
+                            <field name="input_currency_id" string="Cost Currency" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="rate_date"/>
+                            <field name="unit_rate" string="Unit Cost" widget="monetary" readonly="is_stock_component"/>
+                            <field name="margin_percent" string="Margin (%)"/>
+                            <field name="amount" string="Total Amount" widget="monetary" readonly="1"/>
+                            <field name="unit_rate_etb" string="Unit Rate (ETB)" widget="monetary" readonly="1"/>
                             <field name="amount_etb" string="Total Amount (ETB)" widget="monetary" readonly="1"/>
                         </group>
                     </group>

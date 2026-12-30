@@ -34,6 +34,7 @@
                         </group>
                         <group string="Attendance &amp; Official Report">
                             <field name="acme_attendees" placeholder="Names of ACME representatives..."/>
+                            <field name="attendee_user_ids" widget="many2many_tags" options="{'no_create': True}"/>
                             <field name="report_attachment_id"/>
                         </group>
                     </group>
@@ -41,6 +42,9 @@
                         <field name="bidders_present" placeholder="List of all participating companies..."/>
                         <field name="read_out_results" placeholder="Preliminary compliance remarks read out..."/>
                         <field name="acme_technical_findings" placeholder="Technical evaluation committee findings on ACME's offer..."/>
+                    </group>
+                    <group>
+                        <field name="remarks" placeholder="Additional remarks..."/>
                     </group>
                     <notebook>
                         <page string="Bidders Technical Readout" name="bidders">
@@ -101,12 +105,14 @@
                             <field name="lowest_bidder_price" widget="monetary"/>
                             <field name="currency_id" invisible="1"/>
                             <field name="acme_attendees"/>
+                            <field name="attendee_user_ids" widget="many2many_tags" options="{'no_create': True}"/>
                             <field name="report_attachment_id"/>
                         </group>
                     </group>
                     <group string="Financial Readout &amp; Evaluation Remarks">
                         <field name="bidders_admitted" placeholder="Bidders qualified for financial stage..."/>
                         <field name="notes" placeholder="Evaluation details, discount offers, arithmetic checks..."/>
+                        <field name="remarks" placeholder="Additional remarks..."/>
                     </group>
                     <notebook>
                         <page string="Bidders Financial Readout" name="financial_lines">

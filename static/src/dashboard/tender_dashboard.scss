@@ -1,0 +1,118 @@
+.o_tender_dashboard {
+    background: #f1f5f9;
+    color: #172b4d;
+
+    .o_td_banner {
+        background: linear-gradient(115deg, #183457, #265d79);
+        color: #fff;
+        border-radius: 16px;
+        padding: 22px 24px;
+        box-shadow: 0 4px 14px rgba(24, 52, 87, .16);
+
+        h2 {
+            color: #fff !important;
+            font-weight: 700;
+        }
+    }
+
+    .o_td_subtitle {
+        color: #d2e5f1;
+    }
+
+    .o_td_metric {
+        --td-accent: #2563eb;
+        --td-tint: #e8f0ff;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        background: #fff;
+        color: #172b4d;
+        border: 1px solid #d6e0eb;
+        border-top: 4px solid var(--td-accent);
+        border-radius: 12px;
+        padding: 16px;
+        min-height: 126px;
+        box-shadow: 0 2px 6px rgba(23, 43, 77, .07);
+        transition: box-shadow .15s, transform .15s;
+
+        &:hover, &:focus-visible {
+            box-shadow: 0 5px 16px rgba(23, 43, 77, .18);
+            transform: translateY(-2px);
+        }
+    }
+
+    .o_td_metric_due { --td-accent: #a16207; --td-tint: #fef3c7; }
+    .o_td_metric_overdue, .o_td_metric_lost { --td-accent: #b91c1c; --td-tint: #fee2e2; }
+    .o_td_metric_checklist { --td-accent: #6d28d9; --td-tint: #ede9fe; }
+    .o_td_metric_security { --td-accent: #0f766e; --td-tint: #ccfbf1; }
+    .o_td_metric_won { --td-accent: #15803d; --td-tint: #dcfce7; }
+
+    .o_td_metric_icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        background: var(--td-tint);
+        color: var(--td-accent);
+        border-radius: 9px;
+        font-size: 17px;
+    }
+
+    .o_td_metric_label { color: #475569; font-weight: 600; }
+    .o_td_metric_value { color: var(--td-accent); font-size: 28px; line-height: 1.1; }
+
+    .o_td_board { align-items: stretch; }
+
+    .o_td_stage {
+        --td-stage: #315b87;
+        width: 260px;
+        background: #e5ebf2;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        overflow: hidden;
+        min-height: 155px;
+
+        &:nth-child(4n + 2) { --td-stage: #4759a2; }
+        &:nth-child(4n + 3) { --td-stage: #6d4597; }
+        &:nth-child(4n + 4) { --td-stage: #087367; }
+    }
+
+    .o_td_stage_header {
+        background: var(--td-stage);
+        color: #fff;
+        padding: 12px;
+        min-height: 48px;
+    }
+
+    .o_td_stage_count {
+        border: 1px solid rgba(255, 255, 255, .5);
+        color: #fff;
+        background: rgba(255, 255, 255, .15);
+        border-radius: 20px;
+        padding: 2px 10px;
+    }
+
+    .o_td_stage_body { padding: 10px; }
+    .o_td_empty { color: #475569; font-size: 12px; padding: 6px 2px; }
+
+    .o_td_tender_card {
+        background: #fff;
+        color: #172b4d;
+        border: 1px solid #cbd5e1;
+        border-left: 3px solid var(--td-stage);
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 8px;
+        cursor: grab;
+        box-shadow: 0 2px 5px rgba(23, 43, 77, .08);
+    }
+
+    .card:not(.o_td_tender_card) {
+        border: 1px solid #d6e0eb;
+        border-radius: 12px;
+        background: #fff;
+        color: #172b4d;
+    }
+}
