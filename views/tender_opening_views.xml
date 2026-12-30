@@ -33,8 +33,9 @@
                             <field name="status"/>
                         </group>
                         <group string="Attendance &amp; Official Report">
-                            <field name="acme_attendees" placeholder="Names of ACME representatives..."/>
-                            <field name="attendee_user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="acme_attendees" widget="many2many_tags" options="{'no_create': True}" domain="[('company_id', '=', company_id)]"/>
+                            <field name="acme_attendees_legacy" invisible="not acme_attendees_legacy"/>
                             <field name="report_attachment_id"/>
                         </group>
                     </group>
@@ -101,11 +102,12 @@
                             <field name="acme_position"/>
                         </group>
                         <group string="Prices &amp; Official Report">
+                            <field name="company_id" invisible="1"/>
                             <field name="acme_quoted_price" widget="monetary"/>
                             <field name="lowest_bidder_price" widget="monetary"/>
                             <field name="currency_id" invisible="1"/>
-                            <field name="acme_attendees"/>
-                            <field name="attendee_user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="acme_attendees" widget="many2many_tags" options="{'no_create': True}" domain="[('company_id', '=', company_id)]"/>
+                            <field name="acme_attendees_legacy" invisible="not acme_attendees_legacy"/>
                             <field name="report_attachment_id"/>
                         </group>
                     </group>

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'ACME Tender Management',
-    'version': '19.0.1.13.64',
+    'version': '19.0.1.13.66',
     'category': 'Sales/CRM',
     'summary': 'Deadline-driven tender pipeline, BOQ cost build-up, bid security recovery and document library.',
     'description': """

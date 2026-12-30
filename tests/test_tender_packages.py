@@ -14,6 +14,43 @@ from odoo.tests.common import new_test_user
 
 @tagged('post_install', '-at_install')
 class TestTenderPackages(TransactionCase):
+    def test_opening_acme_attendees_multiple_employees(self):
+        employees = self.env['hr.employee'].create([
+            {'name': 'Opening attendee One', 'company_id': self.company.id},
+            {'name': 'Opening attendee Two', 'company_id': self.company.id},
+        ])
+        for model in ('tender.opening.tech', 'tender.opening.fin'):
+            opening = self.env[model].create({
+                'tender_id': self.tender.id,
+                'acme_attendees': [(6, 0, employees.ids)],
+            })
+            self.assertEqual(set(opening.acme_attendees.ids), set(employees.ids))
+            self.assertNotIn('attendee_user_ids', opening._fields)
+
+    def test_standard_stage_initialization_and_protection(self):
+        from odoo import Command
+        stage = self.env.ref('acme_tender_management.stage_tender_identified')
+        team = self.env.ref('acme_tender_management.crm_team_tenders')
+        original_id = stage.id
+        stage.write({
+            'sequence': stage.sequence, 'is_won': stage.is_won,
+            'x_is_tender_stage': stage.x_is_tender_stage,
+            'x_tender_stage_code': stage.x_tender_stage_code,
+            'team_ids': [Command.link(team.id)],
+        })
+        stage.write({'team_ids': [Command.set(stage.team_ids.ids)]})
+        with self.assertRaises(UserError):
+            stage.write({'sequence': stage.sequence + 1})
+        with self.assertRaises(UserError):
+            stage.write({'team_ids': [Command.unlink(team.id)]})
+        with self.assertRaises(UserError):
+            stage.write({'team_ids': [Command.update(team.id, {'name': 'Changed'})]})
+        self.env['crm.stage']._initialize_standard_tender_stages()
+        self.env['crm.stage']._initialize_standard_tender_stages()
+        self.assertEqual(stage.id, original_id)
+        self.assertIn(team, stage.team_ids)
+        self.assertEqual(stage.x_tender_stage_code, 'identified')
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

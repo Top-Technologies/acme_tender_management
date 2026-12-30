@@ -15,10 +15,11 @@ class TenderOpeningTech(models.Model):
         index=True
     )
     name = fields.Char(string="Reference", compute='_compute_name', store=True)
+    company_id = fields.Many2one('res.company', related='tender_id.company_id', store=True)
     opening_date = fields.Datetime(string="Technical Opening Date", default=fields.Datetime.now, required=True)
-    acme_attendees = fields.Char(string="ACME Attendees")
-    attendee_user_ids = fields.Many2many('res.users', 'tender_tech_opening_attendee_rel',
-                                         'opening_id', 'user_id', string='Attendees')
+    acme_attendees = fields.Many2many('hr.employee.public', 'tender_tech_opening_employee_rel',
+                                      'opening_id', 'employee_id', string='ACME Attendees')
+    acme_attendees_legacy = fields.Char(string='Previous attendee text', readonly=True)
     bidders_present = fields.Text(string="Bidders Present at Opening")
     read_out_results = fields.Text(string="Technical Results Read Out")
     acme_technical_findings = fields.Text(string="Technical Findings on ACME Bid")
@@ -85,10 +86,11 @@ class TenderOpeningFin(models.Model):
             if record.tech_opening_id and record.tech_opening_id.tender_id != record.tender_id:
                 raise ValidationError(_('Technical and financial openings must belong to the same tender.'))
     name = fields.Char(string="Reference", compute='_compute_name', store=True)
+    company_id = fields.Many2one('res.company', related='tender_id.company_id', store=True)
     opening_date = fields.Datetime(string="Financial Opening Date", default=fields.Datetime.now, required=True)
-    acme_attendees = fields.Char(string="ACME Attendees")
-    attendee_user_ids = fields.Many2many('res.users', 'tender_fin_opening_attendee_rel',
-                                         'opening_id', 'user_id', string='Attendees')
+    acme_attendees = fields.Many2many('hr.employee.public', 'tender_fin_opening_employee_rel',
+                                      'opening_id', 'employee_id', string='ACME Attendees')
+    acme_attendees_legacy = fields.Char(string='Previous attendee text', readonly=True)
     bidders_admitted = fields.Text(string="Bidders Admitted to Financial Opening")
     acme_position = fields.Integer(string="ACME Rank / Position", default=1, tracking=True)
     acme_quoted_price = fields.Monetary(string="ACME Quoted Price", currency_field='currency_id')
